@@ -1,0 +1,45 @@
+name: Continous delivery
+
+on:
+    push:
+        branches:
+            - main
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+    integrate:
+        uses: ./.github/workflows/workflow.yml
+    release:
+        timeout-minutes: 5
+        needs: integrate
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            id-token: write
+            pull-requests: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  cache: pnpm
+                  node-version-file: "package.json"
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+            - name: Create release pull request or Publish stable version(s)
+              id: changesets
+              uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+              with:
+                  commit-message: "chore: release package(s)"
+                  create-github-releases: true
+                  pr-title: "chore: release package(s)"
+                  publish-script: pnpm release:publish
+                  version-script: pnpm release:version
+            - name: Publish snapshot version(s)
+              if: steps.changesets.outputs.published == 'false' && steps.changesets.outputs.has-changesets == 'true'
+              run: |
+                  git stash # To avoid being affected by changes made in the previous step, including the removal of changeset files that could lead to errors.
+                  pnpm release:snapshot
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
