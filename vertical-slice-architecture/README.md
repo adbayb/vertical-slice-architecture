@@ -116,14 +116,33 @@ The example uses a small set of patterns that solve present needs:
 | ------------------------------------------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Vertical slice / package by feature        | `get-products/`, `toggle-bookmark/`, `get-bookmarks/`       | A change to one capability has a clear home for its behavior, UI, and tests.                               |
 | Composition root                           | `host/app.tsx`                                              | One outer module wires the views and owns shared application state.                                        |
+| Transaction Script-style procedures        | `get-products.ts`, `get-bookmarks.ts`, `toggle-bookmark.ts` | Each small operation keeps its logic in a single function rather than a layered domain model.              |
 | Pure functions for queries and transitions | `get-products.ts`, `get-bookmarks.ts`, `toggle-bookmark.ts` | Inputs and outputs are explicit, results are deterministic, and tests need no database or framework setup. |
 | Function components and callback slots     | Slice views and `actionSlot` props                          | Views can compose a consumer-provided action without importing another slice.                              |
 | Immutable state updates                    | `toggleBookmark` and host state update                      | The command returns the next value and React receives a new state reference.                               |
 | Deliberate contract duplication            | Bookmark item shapes in the two bookmark slices             | The slices stay independent rather than sharing a cross-feature model for two fields.                      |
 
-The catalog and bookmarks are in memory, and the host resets bookmark state on reload. There is no external I/O, persistence, or complex business invariant in this showcase. Repository, service, port, adapter, event-bus, and dependency-injection layers would add indirection without protecting a real boundary, so they are not used. If a slice later gains complex rules or replaceable I/O, those concerns can be introduced inside that slice without reorganizing the other slices.
+### What design pattern do the slices use?
 
-### Why this example uses functions instead of classes
+As [Martin Fowler describes Transaction Script](https://martinfowler.com/eaaCatalog/transactionScript.html), it "organizes all this logic primarily as a single procedure, making calls directly to the database or through a thin database wrapper." Each procedure handles one request and may validate input or perform calculations. Shared subtasks can be extracted into helper functions. A script may use a database transaction, but the pattern alone does not guarantee atomicity.
+
+The slice functions use a similar, simplified style: each handles one operation, while the React views and host handle presentation and state. For example, `toggleBookmark` checks the supplied list for an item's ID and returns a new list with that item added or all matching items removed:
+
+```ts
+import { toggleBookmark } from "vertical-slice-architecture";
+
+const item = { id: "quiet-algorithm", title: "The Quiet Algorithm" };
+const saved = toggleBookmark({ bookmarks: [], item }); // [item]
+const removed = toggleBookmark({ bookmarks: saved, item }); // []
+```
+
+The function does not mutate its input, store the result, or access a database. The host applies the returned list to React state, which resets on reload. Similarly, `getProducts` filters and sorts the in-memory catalog, and `getBookmarks` returns bookmarks in reverse order.
+
+This approach keeps small operations easy to follow and test without adding layers. As business rules grow or recur across operations, separate helpers or a domain model may be useful to avoid duplicating rules. VSA organizes code by capability; it does not require every slice to use Transaction Script or prevent a slice from using another internal design.
+
+There is no external I/O, persistence, or complex business invariant in this showcase. The slices are small, so they do not use Hexagonal Architecture or MVC, and repository, service, port, adapter, event-bus, and dependency-injection layers would add indirection without protecting a real boundary. If a slice later gains complex rules or replaceable I/O, those concerns can be introduced inside that slice without reorganizing the other slices.
+
+### Why this example uses functions instead of classes?
 
 VSA decides how to organize capabilities. It does not prescribe classes or functions. This example is functional because its current behavior is small and mostly stateless:
 
@@ -136,7 +155,7 @@ Classes would be reasonable inside a slice if it acquired stateful collaborators
 
 The neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture) chooses classes for different reasons: its entities, interactors, controllers, presenters, and gateways model explicit roles, constructor-owned dependencies, and domain invariants. Its README also demonstrates functional factories and compares the trade-offs. Those choices are appropriate to that example and are not requirements of VSA. The two approaches can be combined: organize by slice, then choose classes or functions inside each slice based on the behavior being modeled.
 
-### How VSA differs from other architecture styles
+### How VSA differs from other architecture styles?
 
 These styles answer different questions and can be combined:
 
