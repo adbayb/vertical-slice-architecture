@@ -1,6 +1,6 @@
 {
 	"name": "vertical-slice-architecture",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
 	"description": "An architectural approach to build modular, maintainable, and feature-oriented systems.",
 	"homepage": "https://github.com/adbayb/vertical-slice-architecture/tree/main/vertical-slice-architecture#readme",
