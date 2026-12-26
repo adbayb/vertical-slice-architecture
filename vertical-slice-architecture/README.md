@@ -134,11 +134,11 @@ vitest.config.ts                  # keeps slice tests rooted at the package
 
 Folder names tell what each level is for:
 
-| Folder        | Named with                         | Examples                                              | Contains                                                         |
-| ------------- | ---------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------- |
-| Module        | A singular noun: the business area | `bookmark/`, `catalog/`                               | The slices of this area.                                         |
-| Feature slice | A verb phrase: the use case        | `toggle-bookmark/`, `get-bookmarks/`, `get-products/` | The view and handler of one use case, with their tests.          |
-| Entity slice  | A singular noun: the entity        | `bookmark/`, `product/`                               | The model and storage that the feature slices of the module use. |
+| Folder        | Named with                         | Examples                                              | Contains                                                          |
+| ------------- | ---------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| Module        | A singular noun: the business area | `bookmark/`, `catalog/`                               | The slices of this area.                                          |
+| Feature slice | A verb phrase: the use case        | `toggle-bookmark/`, `get-bookmarks/`, `get-products/` | The view and handler of one use case, with their tests.           |
+| Entity slice  | A singular noun: the entity        | `bookmark/`, `product/`                               | The model, storage, and shared rules that the feature slices use. |
 
 The verb also tells the type of a feature slice: `get` is a query and never changes state; any other verb, such as `toggle`, is a command.
 
@@ -155,13 +155,24 @@ Pressing "Save for later" runs one slice from end to end:
 2. The command reads the saved items, applies the `isBookmarked` rule, then writes the new list to the store.
 3. The store notifies its subscribers. The button updates its label, and the reading list passes the new items to its `getBookmarks` query.
 
-The two bookmark feature slices never import each other. They share the `Bookmark` model and the store through the `bookmark` entity slice, which documents that items are kept from oldest to newest. That order is a documented convention, not a guarantee of the store: the command appends, and the query reverses. `bookmark.test.ts` runs both together to protect it, and `main.test.tsx` checks the rendered result. Changing the entity slice affects both feature slices; changing a view or a handler affects only its own slice.
+The two bookmark feature slices never import each other. They share the `Bookmark` model and the store through the `bookmark` entity slice, which documents that items are kept from oldest to newest. That order is a documented convention, not a guarantee of the store: the command appends, and the query reverses. `bookmark.test.ts` runs both together to protect it, and `main.test.tsx` checks the rendered result. Changing the entity slice affects both feature slices; changing a view or a handler affects only its own slice, except for the stored order that both handlers rely on.
 
 `oxlint.config.ts` enforces these boundaries. A feature slice can only import the entity slice of its own module, through its `index.ts`. An entity slice cannot import other slices, modules never import each other, and the host can only import the package entrypoint. When you add a module or an entity slice, register it in `ENTITY_SLICES` there; until then, lint rejects imports of that entity slice. The rules assume flat slices: before adding subfolders inside a slice, such as Clean Architecture layers, extend them to allow imports within that slice.
 
 The public `src/index.ts` re-exports only what the host consumes: `GetProductsView`, `GetBookmarksView`, `ToggleBookmarkButton`, `createBookmarkStore`, and the `Bookmark` and `BookmarkStore` types. Tests for handlers import them directly.
 
 This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example chooses not to use them, and shares a small model and store within a module instead.
+
+The import lint is stricter than the article, which finds "rigid rules around dependency management" rarely useful. It is a choice of this example, not a VSA rule: it keeps the scope of a team or an agent explicit. Relax it when a rule costs more than it protects.
+
+### Add a use case
+
+1. Create a feature slice named with a verb phrase in its module, with its view, handler, tests, and `index.ts`.
+2. Export the view from the module `index.ts` and from `src/index.ts`.
+3. Compose the view in `src/hosts/web/main.tsx`.
+4. Update the module README.
+
+Existing slices should not change. If they do, check whether the new behavior belongs to one of them, or whether a rule must move to the entity slice.
 
 ### Modular architecture
 
@@ -223,6 +234,8 @@ Similarly, `getProducts` filters and sorts the in-memory catalog, and `getBookma
 
 This approach keeps small operations easy to follow and test without adding layers. As business rules grow or recur across operations, separate helpers or a domain model may be useful to avoid duplicating rules. VSA organizes code by capability; it does not require every slice to use Transaction Script or prevent a slice from using another internal design.
 
+This freedom has a condition: the article "does assume that your team understands code smells and refactoring". Without that habit, handlers grow and rules get copied between slices. Start with the simplest handler, then refactor when a smell appears. For example, `isBookmarked` lives in `toggle-bookmark` because no other slice needs it. If a second slice needs the same rule, move it to the `bookmark` entity slice, next to the model.
+
 There is no external I/O, durable persistence, untrusted input, or complex business invariant in this showcase. The slices are small, so they do not use Hexagonal Architecture or MVC, and repository, service, event-bus, and dependency-injection layers would add indirection without protecting a real boundary. Input validation belongs in the handler once a slice receives data from outside the application. If a slice later gains complex rules or replaceable I/O, those concerns can be introduced inside that slice without reorganizing the other slices.
 
 ### Why this example uses functions instead of classes?
@@ -275,7 +288,7 @@ VSA can make agent tasks easier to scope because a slice directory groups the co
 This is a useful fit for multi-agent work, not an agent-specific architecture or a guarantee of conflict-free edits. The same boundaries help human contributors. The gains depend on tasks being genuinely independent:
 
 - Assign separate modules to separate teams, and separate slices to separate agents, when the requirements do not depend on each other.
-- Keep changes to `src/index.ts`, host wiring, `oxlint.config.ts`, package configuration, the lockfile, and entity slices with one integration owner. These are shared coordination points.
+- Keep changes to `src/index.ts`, each module `index.ts`, host wiring, `oxlint.config.ts`, package configuration, the lockfile, and entity slices with one integration owner. These are shared coordination points.
 - State each agent's owned paths and expected public contract. Lint enforces the import boundaries here, not who edits which file.
 - Run the tests of the module or slice while working, as shown in each module README, then run the workspace checks and tests after integration.
 - Use separate branches or worktrees for concurrent writers. Separate folders reduce overlap, but do not isolate a shared working tree or prevent two agents from editing the same file.
