@@ -2,24 +2,37 @@ import { describe, expect, test } from "vitest";
 import { getProducts } from "./get-products";
 
 describe(getProducts, () => {
-	test("should search product titles, authors, categories, and descriptions", () => {
-		const results = getProducts({ search: "  MARA VENN " });
+	test.each([
+		{ expectedIds: ["patient-machines"], field: "title", search: "patient machines" },
+		{
+			expectedIds: ["quiet-algorithm", "patient-machines"],
+			field: "author",
+			search: "  MARA VENN ",
+		},
+		{
+			expectedIds: ["clear-decisions", "working-together"],
+			field: "category",
+			search: "business",
+		},
+		{ expectedIds: ["good-enough-forest"], field: "description", search: "wild places" },
+	])("should search products by $field", ({ expectedIds, search }) => {
+		const results = getProducts({ search });
 
 		expect(
 			results.map(({ id }) => {
 				return id;
 			}),
-		).toStrictEqual(["quiet-algorithm", "patient-machines"]);
+		).toStrictEqual(expectedIds);
 	});
 
 	test("should filter by category and sort by ascending price", () => {
-		const results = getProducts({ category: "Fiction", sort: "price-ascending" });
+		const results = getProducts({ category: "Technology", sort: "price-ascending" });
 
 		expect(
 			results.map(({ priceCents }) => {
 				return priceCents;
 			}),
-		).toStrictEqual([1600, 1750]);
+		).toStrictEqual([2200, 2400]);
 	});
 
 	test("should sort by descending price without changing the featured order", () => {

@@ -16,14 +16,15 @@ describe(GetProductsView, () => {
 		});
 
 		expect(getTitles()).toStrictEqual(["The Weather Inside", "A Map of Small Things"]);
+		fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Technology" } });
 
 		fireEvent.change(screen.getByLabelText("Sort by"), {
 			target: { value: "price-ascending" },
 		});
 
-		expect(getTitles()).toStrictEqual(["A Map of Small Things", "The Weather Inside"]);
-		fireEvent.change(screen.getByLabelText("Search books"), { target: { value: "weather" } });
-		expect(getTitles()).toStrictEqual(["The Weather Inside"]);
+		expect(getTitles()).toStrictEqual(["Patient Machines", "The Quiet Algorithm"]);
+		fireEvent.change(screen.getByLabelText("Search books"), { target: { value: "quiet" } });
+		expect(getTitles()).toStrictEqual(["The Quiet Algorithm"]);
 	});
 
 	test("should tell when no book matches", () => {
