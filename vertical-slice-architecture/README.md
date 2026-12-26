@@ -249,6 +249,7 @@ A request slice is not automatically a [Self-contained System](https://scs-archi
 ### References
 
 - [Vertical Slice Architecture by Jimmy Bogard](https://www.jimmybogard.com/vertical-slice-architecture/)
+- [Contoso University by Jimmy Bogard](https://github.com/jbogard/ContosoUniversityDotNetCore-Pages): a Vertical Slice Architecture implementation by the author of the article
 - [Clean Architecture example](https://github.com/adbayb/clean-architecture)
 - [Self-contained Systems](https://scs-architecture.org/)
 - [Claude Code subagents](https://code.claude.com/docs/en/sub-agents)
