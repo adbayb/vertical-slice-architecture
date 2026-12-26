@@ -85,6 +85,7 @@ The source tree makes those boundaries visible:
 src/
   modules/
     bookmark/                       # module: one business area
+      README.md                     # purpose, public surface, and rules
       bookmark/                     # entity slice
         bookmark.ts                 # model
         bookmark-store.ts           # infrastructure: in-memory storage
@@ -104,6 +105,7 @@ src/
       bookmark.test.ts              # scenario across both feature slices
       index.ts                      # module surface used by the package entrypoint
     catalog/                        # module
+      README.md
       product/                      # entity slice
         product.ts                  # model
         product-catalog.ts          # infrastructure: in-memory catalog
@@ -160,6 +162,23 @@ The two bookmark feature slices never import each other. They share the `Bookmar
 The public `src/index.ts` re-exports only what the host consumes: `GetProductsView`, `GetBookmarksView`, `ToggleBookmarkButton`, `createBookmarkStore`, and the `Bookmark` and `BookmarkStore` types. Tests for handlers import them directly.
 
 This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example chooses not to use them, and shares a small model and store within a module instead.
+
+### Modular architecture
+
+The application is a modular monolith: one package and one deployment, split into modules by business area. Modules and slices answer different questions:
+
+|                | Module                                              | Slice                               |
+| -------------- | --------------------------------------------------- | ----------------------------------- |
+| Question       | Which part of the business is this?                 | What does the application do there? |
+| Owns           | Its data, its vocabulary, and its public `index.ts` | One use case, or one entity         |
+| Shares through | The host, which composes modules                    | The entity slice of its module      |
+| Suits          | A team, over time                                   | One task, for a person or an agent  |
+
+A module can choose its own internal design. A module with complex rules could adopt Clean Architecture layers while the others stay simple, as long as its `index.ts` keeps the same contract.
+
+Each module has a README with its purpose, public surface, and rules: [bookmark](https://github.com/adbayb/vertical-slice-architecture/blob/main/vertical-slice-architecture/src/modules/bookmark/README.md) and [catalog](https://github.com/adbayb/vertical-slice-architecture/blob/main/vertical-slice-architecture/src/modules/catalog/README.md).
+
+Modules stay folders here. Separate packages would add build and version work, which pays off only when modules need separate releases or stricter isolation than lint provides.
 
 ### Patterns and implementation choices
 
@@ -231,16 +250,34 @@ These styles answer different questions and can be combined:
 
 The key distinction is that VSA is primarily a way to organize application code by capability. It does not require each feature to have identical layers, does not force a service/repository structure, and does not imply a microservice or deployment boundary. For this application's simple slices, the vertical folder is the sufficient boundary; more complex slices can use Clean or Hexagonal structure locally.
 
-### VSA and multi-agent development
+### Same modules in Clean Architecture
+
+The [Clean Architecture example](https://github.com/adbayb/clean-architecture) implements the same two modules. This table follows the bookmark module, to show where each responsibility lives:
+
+| Responsibility                        | Here                             | Clean Architecture example                                                            |
+| ------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------- |
+| Show the button and call the use case | `toggle-bookmark-button.tsx`     | `bookmark-button.tsx`, `use-toggle-bookmark.ts`, `toggle-bookmark-controller.ts`      |
+| Run the use case                      | `toggle-bookmark.ts`             | `toggle-bookmark-use-case.ts`                                                         |
+| Prepare the result for display        | `toggle-bookmark-button.tsx`     | `toggle-bookmark-presenter.ts`, `toggle-bookmark-view-model.ts`                       |
+| Define the model                      | `bookmark.ts`: a type            | `bookmark-entity.ts`: a class that validates its data                                 |
+| Reach the storage                     | Direct call to the store         | Gateway contract in `bookmark-entity.ts`, implemented by `bookmark-entity-gateway.ts` |
+| Store the items                       | `bookmark-store.ts`              | `in-memory-bookmark-data-source.ts`                                                   |
+| Provide the storage to the views      | `store` prop, passed by the host | `bookmark-entity-gateway-provider.tsx`                                                |
+
+The extra files buy something: the use case does not depend on React or on the storage technology, the entity rejects invalid data, and failures are part of every contract. This example has none of these guarantees, and in exchange a change to one use case usually touches one or two files. Prefer the simple form until a module needs those guarantees.
+
+### Modules, teams, and multi-agent development
+
+A module is a natural scope for a team: it owns its data and vocabulary, and other modules cannot import it. A slice is a natural scope for one task.
 
 VSA can make agent tasks easier to scope because a slice directory groups the code, tests, and UI for one capability. An implementation task can name one slice, ask an agent to work there, and ask it to run the slice tests. The agent can often avoid loading unrelated features, which can reduce context and make the change easier to review. Changes to an entity slice still need coordination between the feature slices of its module.
 
 This is a useful fit for multi-agent work, not an agent-specific architecture or a guarantee of conflict-free edits. The same boundaries help human contributors. The gains depend on tasks being genuinely independent:
 
-- Assign separate agents to separate slices when the requirements do not depend on each other.
-- Keep changes to `src/index.ts`, host wiring, package configuration, and cross-slice contracts with one integration owner. These are shared coordination points.
+- Assign separate modules to separate teams, and separate slices to separate agents, when the requirements do not depend on each other.
+- Keep changes to `src/index.ts`, host wiring, `oxlint.config.ts`, package configuration, the lockfile, and entity slices with one integration owner. These are shared coordination points.
 - State each agent's owned paths and expected public contract. Lint enforces the import boundaries here, not who edits which file.
-- Run the slice tests while working, then run the workspace checks and tests after integration.
+- Run the tests of the module or slice while working, as shown in each module README, then run the workspace checks and tests after integration.
 - Use separate branches or worktrees for concurrent writers. Separate folders reduce overlap, but do not isolate a shared working tree or prevent two agents from editing the same file.
 - Avoid splitting one tightly coupled feature across agents merely to increase parallelism. Coordination, conflict resolution, duplicated exploration, and extra context can cost more tokens than the parallel work saves.
 
