@@ -38,7 +38,7 @@ Use Node.js and pnpm versions matching the root `package.json` `devEngines`.
     pnpm --filter vertical-slice-architecture test
     ```
 
-The package entrypoint exposes the views, the bookmark action, the bookmark store factory, and the `Bookmark` type used by the host. Handlers remain internal to their slices. Bookmarks in the showcase live in memory and reset when the page reloads.
+The package entrypoint exposes the views, the bookmark action, the bookmark store factory, and the types used by the host. Handlers remain internal to their slices. Bookmarks in the showcase live in memory and reset when the page reloads.
 
 <br>
 
@@ -99,6 +99,7 @@ src/
         get-bookmarks-view.tsx      # view: reading list and drawer state
         get-bookmarks.ts            # handler: newest-first query on the saved items
         get-bookmarks.test.ts
+        get-bookmarks-view.test.tsx
         index.ts
       bookmark.test.ts              # scenario across both feature slices
       index.ts                      # module surface used by the package entrypoint
@@ -111,13 +112,14 @@ src/
         get-products-view.tsx       # view: search, category, sort, and products
         get-products.ts             # handler: filtering and sorting
         get-products.test.ts
+        get-products-view.test.tsx
         index.ts
       index.ts
   hosts/                          # one folder per way to run the application
     web/
-      main.tsx                    # composition root
+      main.tsx                    # composes the views of every module
       main.test.tsx               # rendered scenario across every slice
-      index.tsx                   # browser entry point
+      index.tsx                   # browser entry point: creates the store
       index.html
       styles.css
   index.ts                        # minimal package entrypoint
@@ -138,7 +140,7 @@ Folder names tell what each level is for:
 
 The verb also tells the type of a feature slice: `get` is a query and never changes state; any other verb, such as `toggle`, is a command.
 
-Every slice lives in a module, even when a module has a single use case, as `catalog` does. VSA requires neither modules nor entity slices. They are conventions shared with the neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture), so both repositories can be compared folder by folder: each slice has a predictable location, and adding a second use case does not move the first one. An entity slice must not become an entity-wide service that implements every use case.
+Every slice lives in a module, even when a module has a single use case, as `catalog` does. VSA requires neither modules nor entity slices. They are conventions shared with the neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture), so both repositories can be compared module by module. One name differs: the reading list is `get-bookmarks` here and `view-bookmarks` there, because this example uses `get` for every query. With these conventions, each slice has a predictable location, and adding a second use case does not move the first one. An entity slice must not become an entity-wide service that implements every use case.
 
 - `get-products` owns the search, category filtering, price sorting, and product view. It reads the catalog from the `product` slice.
 - `toggle-bookmark` owns the button, the command that saves or removes an item, and the `isBookmarked` rule that both use.
@@ -153,9 +155,9 @@ Pressing "Save for later" runs one slice from end to end:
 
 The two bookmark feature slices never import each other. They share the `Bookmark` model and the store through the `bookmark` entity slice, which documents that items are kept from oldest to newest. That order is a documented convention, not a guarantee of the store: the command appends, and the query reverses. `bookmark.test.ts` runs both together to protect it, and `main.test.tsx` checks the rendered result. Changing the entity slice affects both feature slices; changing a view or a handler affects only its own slice.
 
-`oxlint.config.ts` enforces these boundaries. A feature slice can only import the entity slice of its own module, through its `index.ts`. An entity slice cannot import other slices, modules never import each other, and the host can only import the package entrypoint. When you add a module, add its entity slice to the allowed paths there.
+`oxlint.config.ts` enforces these boundaries. A feature slice can only import the entity slice of its own module, through its `index.ts`. An entity slice cannot import other slices, modules never import each other, and the host can only import the package entrypoint. When you add a module or an entity slice, register it in `ENTITY_SLICES` there; until then, lint rejects imports of that entity slice.
 
-The public `src/index.ts` re-exports only what the host consumes: `GetProductsView`, `GetBookmarksView`, `ToggleBookmarkButton`, `createBookmarkStore`, and `Bookmark`. Tests for handlers import them directly.
+The public `src/index.ts` re-exports only what the host consumes: `GetProductsView`, `GetBookmarksView`, `ToggleBookmarkButton`, `createBookmarkStore`, and the `Bookmark` and `BookmarkStore` types. Tests for handlers import them directly.
 
 This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example chooses not to use them, and shares a small model and store within a module instead.
 
@@ -166,7 +168,7 @@ The example uses a small set of patterns that solve present needs:
 | Pattern or choice                      | Where it appears                                            | Why it fits                                                                                            |
 | -------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Vertical slice / package by feature    | `modules/*/*/`                                              | A change to one capability has a clear home for its behavior, UI, and tests.                           |
-| Composition root                       | `hosts/web/main.tsx`                                        | One outer module creates the store and wires the views.                                                |
+| Composition root                       | `hosts/web/`                                                | The outermost code creates the store and wires the views.                                              |
 | Transaction Script-style procedures    | `get-products.ts`, `get-bookmarks.ts`, `toggle-bookmark.ts` | Each small operation keeps its logic in a single function rather than a layered domain model.          |
 | Entity slice                           | `bookmark/bookmark/`, `catalog/product/`                    | Feature slices of a module use the same data, so its shape and storage have one owner.                 |
 | Direct storage access                  | `toggle-bookmark.ts`                                        | The command reads and writes the store itself. A repository or service layer would only forward calls. |

@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { createBookmarkStore } from "../../index";
 import { Main } from "./main";
 
 const root = document.querySelector("#root");
@@ -10,6 +11,6 @@ if (!root) {
 
 createRoot(root).render(
 	<StrictMode>
-		<Main />
+		<Main bookmarkStore={createBookmarkStore()} />
 	</StrictMode>,
 );

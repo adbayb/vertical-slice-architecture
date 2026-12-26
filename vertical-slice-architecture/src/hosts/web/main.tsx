@@ -1,15 +1,14 @@
 import { DesignSystemProvider, Page, PageHeader, Stack } from "@adbayb/design-system";
-import {
-	createBookmarkStore,
-	GetBookmarksView,
-	GetProductsView,
-	ToggleBookmarkButton,
-} from "../../index";
-import type { Bookmark } from "../../index";
+import { GetBookmarksView, GetProductsView, ToggleBookmarkButton } from "../../index";
+import type { Bookmark, BookmarkStore } from "../../index";
 
-const bookmarkStore = createBookmarkStore();
+type MainProps = {
+	readonly bookmarkStore: BookmarkStore;
+};
 
-export const Main = () => {
+export const Main = (props: MainProps) => {
+	const { bookmarkStore } = props;
+
 	const renderBookmarkAction = (item: Bookmark) => {
 		return (
 			<ToggleBookmarkButton
