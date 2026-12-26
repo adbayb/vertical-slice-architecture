@@ -38,21 +38,21 @@
 		"watch": "vite"
 	},
 	"dependencies": {
-		"@adbayb/design-system": "^0.16.0"
+		"@adbayb/design-system": "^0.19.0"
 	},
 	"devDependencies": {
 		"@testing-library/dom": "10.4.2",
 		"@testing-library/react": "16.3.3",
-		"@types/node": "26.6.11",
-		"@types/react": "19.3.0",
+		"@types/node": "26.6.12",
+		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
-		"@vitejs/plugin-react": "6.3.0",
+		"@vitejs/plugin-react": "6.4.0",
 		"happy-dom": "21.0.4",
-		"quickbundle": "3.2.3",
+		"quickbundle": "3.2.4",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
-		"typescript": "5.9.3",
-		"vite": "8.3.8",
+		"typescript": "7.1.2",
+		"vite": "8.4.6",
 		"vitest": "5.1.2"
 	},
 	"peerDependencies": {
