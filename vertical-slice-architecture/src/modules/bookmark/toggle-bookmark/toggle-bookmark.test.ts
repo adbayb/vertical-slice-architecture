@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { createBookmarkStore } from "../bookmark-store";
+import { createBookmarkStore } from "../bookmark";
 import { toggleBookmark } from "./toggle-bookmark";
 
 const firstBook = { id: "first-book", title: "First Book" };

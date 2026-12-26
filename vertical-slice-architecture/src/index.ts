@@ -1,3 +1,3 @@
-export { createBookmarkStore, GetBookmarksView, ToggleBookmarkButton } from "./bookmarks";
-export type { Bookmark } from "./bookmarks";
-export { GetProductsView } from "./products";
+export { createBookmarkStore, GetBookmarksView, ToggleBookmarkButton } from "./modules/bookmark";
+export type { Bookmark } from "./modules/bookmark";
+export { GetProductsView } from "./modules/catalog";

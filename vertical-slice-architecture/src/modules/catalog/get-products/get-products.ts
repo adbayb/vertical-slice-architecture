@@ -1,5 +1,5 @@
-import type { Product } from "./product";
-import { productCatalog } from "./product-catalog";
+import { productCatalog } from "../product";
+import type { Product } from "../product";
 
 /** The ordering applied to matching catalog entries. */
 export type ProductSort = "featured" | "price-ascending" | "price-descending";

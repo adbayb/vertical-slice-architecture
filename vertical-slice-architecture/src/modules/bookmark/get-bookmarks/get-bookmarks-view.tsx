@@ -1,8 +1,7 @@
 import { Button, Drawer, Stack, Typography } from "@adbayb/design-system";
 import { useState, useSyncExternalStore } from "react";
 import type { ReactElement } from "react";
-import type { Bookmark } from "../bookmark";
-import type { BookmarkStore } from "../bookmark-store";
+import type { Bookmark, BookmarkStore } from "../bookmark";
 import { getBookmarks } from "./get-bookmarks";
 
 type GetBookmarksViewProps = {

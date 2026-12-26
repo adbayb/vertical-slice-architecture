@@ -1,6 +1,6 @@
 import { Button } from "@adbayb/design-system";
 import { useSyncExternalStore } from "react";
-import type { BookmarkStore } from "../bookmark-store";
+import type { BookmarkStore } from "../bookmark";
 import { isBookmarked, toggleBookmark } from "./toggle-bookmark";
 
 type ToggleBookmarkButtonProps = {

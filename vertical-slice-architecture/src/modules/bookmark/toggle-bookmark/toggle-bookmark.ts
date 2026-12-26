@@ -1,5 +1,4 @@
-import type { Bookmark } from "../bookmark";
-import type { BookmarkStore } from "../bookmark-store";
+import type { Bookmark, BookmarkStore } from "../bookmark";
 
 /** The item to toggle and the store that holds the saved items. */
 type ToggleBookmarkInput = Readonly<{

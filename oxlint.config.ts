@@ -2,6 +2,7 @@ import config from "@adbayb/stack/oxlint";
 
 const PACKAGE_NAME = "vertical-slice-architecture";
 const SOURCE = `${PACKAGE_NAME}/src`;
+const MODULES = `${SOURCE}/modules`;
 const PARENT_IMPORTS = ["..", "../**", "./..", "./../**", PACKAGE_NAME, `${PACKAGE_NAME}/**`];
 const CHILD_IMPORTS = ["./*/**"];
 
@@ -16,7 +17,7 @@ const restrictImports = (files: string[], group: string[]) => {
 						{
 							group,
 							message:
-								"Slices must not import each other. Share through the feature model or store.",
+								"Feature slices and modules must not import each other. Share through an entity slice, and import a slice or a module through its index.",
 						},
 					],
 				},
@@ -30,14 +31,14 @@ export default {
 	overrides: [
 		...config.overrides,
 		restrictImports([`${SOURCE}/**`], PARENT_IMPORTS),
-		// Shared feature files must not depend on the slices that use them.
+		restrictImports([`${MODULES}/*/index.ts`], [...PARENT_IMPORTS, ...CHILD_IMPORTS]),
+		// Feature slices can only import the entity slice of their module.
+		restrictImports([`${MODULES}/bookmark/*/**`], [...PARENT_IMPORTS, "!../bookmark"]),
+		restrictImports([`${MODULES}/catalog/*/**`], [...PARENT_IMPORTS, "!../product"]),
+		// Entity slices do not depend on the slices that use them.
 		restrictImports(
-			[`${SOURCE}/bookmarks/bookmark.ts`, `${SOURCE}/bookmarks/bookmark-store.ts`],
-			[...PARENT_IMPORTS, ...CHILD_IMPORTS],
-		),
-		restrictImports(
-			[`${SOURCE}/bookmarks/*/**`],
-			[...PARENT_IMPORTS, "!../bookmark", "!../bookmark-store"],
+			[`${MODULES}/bookmark/bookmark/**`, `${MODULES}/catalog/product/**`],
+			PARENT_IMPORTS,
 		),
 		restrictImports([`${SOURCE}/hosts/**`], [...PARENT_IMPORTS, "!../../index"]),
 	],
