@@ -136,6 +136,8 @@ Folder names tell what each level is for:
 | Feature slice | A verb phrase: the use case        | `toggle-bookmark/`, `get-bookmarks/`, `get-products/` | The view and handler of one use case, with their tests.          |
 | Entity slice  | A singular noun: the entity        | `bookmark/`, `product/`                               | The model and storage that the feature slices of the module use. |
 
+The verb also tells the type of a feature slice: `get` is a query and never changes state; any other verb, such as `toggle`, is a command.
+
 Every slice lives in a module, even when a module has a single use case, as `catalog` does. VSA requires neither modules nor entity slices. They are conventions shared with the neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture), so both repositories can be compared folder by folder: each slice has a predictable location, and adding a second use case does not move the first one. An entity slice must not become an entity-wide service that implements every use case.
 
 - `get-products` owns the search, category filtering, price sorting, and product view. It reads the catalog from the `product` slice.
