@@ -10,7 +10,7 @@ Scaffolded with `@adbayb/stack`; workflow scripts delegate to the `stack` binary
 - `vertical-slice-architecture`: An architectural approach to build modular, maintainable, and feature-oriented systems..
 - Repository: `git@github.com:adbayb/vertical-slice-architecture.git` (`adbayb/vertical-slice-architecture`).
 - `vertical-slice-architecture/`: publishable package (`src/index.ts`; colocated `src/*.test.ts` via vitest; `exports` point to `dist/**`; built with quickbundle).
-- `vertical-slice-architecture/src/host/`: composition root for the runnable catalog showcase; it is not exported from the package.
+- `vertical-slice-architecture/src/hosts/web/`: composition root for the runnable catalog showcase; it is not exported from the package.
 - Root configs: `oxlint.config.ts`/`oxfmt.config.ts` re-export `@adbayb/stack` presets; `tsconfig.json` extends the shared preset; `turbo.json` is local. Extend, don't replace.
 - Workspace: `vertical-slice-architecture` (`pnpm-workspace.yaml`, `saveExact`). Add nested `AGENTS.md` for package-specific rules; nearest wins.
 

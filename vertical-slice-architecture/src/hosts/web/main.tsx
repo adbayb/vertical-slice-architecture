@@ -1,26 +1,21 @@
 import { DesignSystemProvider, Page, PageHeader, Stack } from "@adbayb/design-system";
-import { useState } from "react";
-import { GetBookmarksView, GetProductsView, ToggleBookmarkButton, toggleBookmark } from "../index";
-import type { Bookmark } from "../index";
+import {
+	createBookmarkStore,
+	GetBookmarksView,
+	GetProductsView,
+	ToggleBookmarkButton,
+} from "../../index";
+import type { Bookmark } from "../../index";
 
-export const App = () => {
-	const [bookmarks, setBookmarks] = useState<readonly Bookmark[]>([]);
+const bookmarkStore = createBookmarkStore();
 
-	const onToggleBookmark = (item: Bookmark) => {
-		setBookmarks((currentBookmarks) => {
-			return toggleBookmark({ bookmarks: currentBookmarks, item });
-		});
-	};
-
+export const Main = () => {
 	const renderBookmarkAction = (item: Bookmark) => {
 		return (
 			<ToggleBookmarkButton
 				id={item.id}
 				title={item.title}
-				isBookmarked={bookmarks.some((bookmark) => {
-					return bookmark.id === item.id;
-				})}
-				onToggle={onToggleBookmark}
+				store={bookmarkStore}
 			/>
 		);
 	};
@@ -45,7 +40,7 @@ export const App = () => {
 						/>
 						<GetBookmarksView
 							actionSlot={renderBookmarkAction}
-							bookmarks={bookmarks}
+							store={bookmarkStore}
 						/>
 					</Stack>
 					<GetProductsView actionSlot={renderBookmarkAction} />

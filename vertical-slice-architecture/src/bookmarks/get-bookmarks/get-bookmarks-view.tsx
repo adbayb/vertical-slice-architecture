@@ -1,23 +1,25 @@
 import { Button, Drawer, Stack, Typography } from "@adbayb/design-system";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { ReactElement } from "react";
+import type { Bookmark } from "../bookmark";
+import type { BookmarkStore } from "../bookmark-store";
 import { getBookmarks } from "./get-bookmarks";
-import type { Bookmark } from "./get-bookmarks";
 
 type GetBookmarksViewProps = {
 	readonly actionSlot: (bookmark: Bookmark) => ReactElement;
-	readonly bookmarks: readonly Bookmark[];
+	readonly store: BookmarkStore;
 };
 
 /**
  * Displays the saved items owned by the bookmark feature.
  *
- * @param props - The saved items, action slot, and drawer state.
+ * @param props - The action rendered next to each item and the bookmark store.
  * @returns The reading-list drawer.
  */
 export const GetBookmarksView = (props: GetBookmarksViewProps) => {
-	const { actionSlot, bookmarks } = props;
+	const { actionSlot, store } = props;
 	const [isOpen, setIsOpen] = useState(false);
+	const bookmarks = useSyncExternalStore(store.subscribe, store.get, store.get);
 	const savedItems = getBookmarks({ bookmarks });
 
 	return (

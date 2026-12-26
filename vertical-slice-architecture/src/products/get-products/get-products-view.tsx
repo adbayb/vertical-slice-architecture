@@ -2,7 +2,8 @@ import { Card, EmptyState, Field, Grid, Select, Stack, TextInput } from "@adbayb
 import { useState } from "react";
 import type { CSSProperties, ReactElement } from "react";
 import { getProducts } from "./get-products";
-import type { Product, ProductSort } from "./get-products";
+import type { ProductSort } from "./get-products";
+import type { Product } from "./product";
 
 type GetProductsViewProps = {
 	readonly actionSlot: (product: Pick<Product, "id" | "title">) => ReactElement;

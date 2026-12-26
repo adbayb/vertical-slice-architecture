@@ -8,8 +8,8 @@
 
 ## ✨ Features
 
-- Organizes the catalog around `get-products`, `toggle-bookmark`, and `get-bookmarks` feature slices.
-- Keeps each slice's UI, behavior, and tests together, with no feature-to-feature imports.
+- Organizes the application into `products` and `bookmarks` features, made of the `get-products`, `toggle-bookmark`, and `get-bookmarks` slices.
+- Runs each slice end to end, from its view to its handler, model, and in-memory storage, with no slice-to-slice imports.
 - Includes a React host with product search, category filtering, price sorting, and a session-only reading list.
 
 <br>
@@ -30,7 +30,7 @@ Use Node.js and pnpm versions matching the root `package.json` `devEngines`.
     pnpm watch
     ```
 
-    Vite starts the host from `src/host/` and prints the local URL.
+    Vite starts the host from `src/hosts/web/` and prints the local URL.
 
 3. Run the slice tests:
 
@@ -38,14 +38,14 @@ Use Node.js and pnpm versions matching the root `package.json` `devEngines`.
     pnpm --filter vertical-slice-architecture test
     ```
 
-The package entrypoint exposes the views, bookmark action, and `Bookmark` type used by the host. Query helpers remain internal to their slices. Bookmarks in the showcase live in React state and reset when the page reloads.
+The package entrypoint exposes the views, the bookmark action, the bookmark store factory, and the `Bookmark` type used by the host. Handlers remain internal to their slices. Bookmarks in the showcase live in memory and reset when the page reloads.
 
 <br>
 
 ## 🌍 Ecosystem
 
 - TypeScript and React slices: `src/`
-- Composition host and Vite entrypoint: `src/host/`
+- Composition host and Vite entrypoint: `src/hosts/web/`
 - Vitest tests colocated with each package slice
 - UI components from `@adbayb/design-system`
 
@@ -53,103 +53,153 @@ The package entrypoint exposes the views, bookmark action, and `Bookmark` type u
 
 ## 🏗️ Architecture
 
-This project uses Vertical Slice Architecture (VSA) to group code by capability. A slice keeps the code that changes together, including its behavior, UI, and tests. The host is the composition root: it connects slices into one runnable application and owns application-wide bookmark state.
+This project uses Vertical Slice Architecture (VSA) to group code by capability. A slice keeps the code that changes together, including its behavior, UI, and tests. The host is the composition root: it creates the bookmark store and connects the slices into one runnable application. It holds no feature rule.
 
 ```mermaid
 flowchart TD
-    Host["host: composes views and owns bookmark state"]
-    Host --> ProductsView["get-products: UI"]
-    ProductsView --> ProductsQuery["get-products: query"]
-    Host --> BookmarksView["get-bookmarks: UI"]
-    BookmarksView --> BookmarksQuery["get-bookmarks: query"]
-    Host --> Toggle["toggle-bookmark: state transition and button"]
+    Host["host: creates the store and composes views"]
+    Host --> ProductsView
+    Host --> ToggleView
+    Host --> BookmarksView
+    subgraph Products["products feature"]
+        subgraph GetProducts["get-products slice"]
+            ProductsView["view"] --> ProductsQuery["query"]
+            ProductsQuery --> Catalog["model and in-memory catalog"]
+        end
+    end
+    subgraph Bookmarks["bookmarks feature"]
+        subgraph Toggle["toggle-bookmark slice"]
+            ToggleView["button"] --> ToggleCommand["command"]
+        end
+        subgraph Get["get-bookmarks slice"]
+            BookmarksView["view"] --> BookmarksQuery["query"]
+        end
+        ToggleCommand --> Store["shared model and in-memory store"]
+        BookmarksView --> Store
+    end
 ```
 
 The source tree makes those boundaries visible:
 
 ```text
 src/
-  get-products/
-    get-products.ts             # catalog query and filtering
-    get-products-view.tsx       # search, category, sort, and product UI
-    get-products.test.ts
-    index.ts                    # slice surface used by the package entrypoint
-  toggle-bookmark/
-    toggle-bookmark.ts          # immutable add/remove transition
-    toggle-bookmark-button.tsx
-    toggle-bookmark.test.ts
+  bookmarks/                      # feature: groups related slices, not a slice itself
+    toggle-bookmark/              # slice (command)
+      toggle-bookmark-button.tsx  # view
+      toggle-bookmark.ts          # handler: saves or removes an item in the store
+      toggle-bookmark.test.ts
+    get-bookmarks/                # slice (query)
+      get-bookmarks-view.tsx      # view: reading list and drawer state
+      get-bookmarks.ts            # handler: newest-first query on the saved items
+      get-bookmarks.test.ts
+    bookmark.ts                   # model shared by both slices
+    bookmark-store.ts             # infrastructure: in-memory storage
+    bookmark-store.test.ts
+    bookmarks.test.ts             # scenario across both slices
+    index.ts                      # feature surface used by the package entrypoint
+  products/                       # feature
+    get-products/                 # slice (query)
+      get-products-view.tsx       # view: search, category, sort, and products
+      get-products.ts             # handler: filtering and sorting
+      product.ts                  # model
+      product-catalog.ts          # infrastructure: in-memory catalog
+      get-products.test.ts
     index.ts
-  get-bookmarks/
-    get-bookmarks.ts            # newest-first bookmark query
-    get-bookmarks-view.tsx      # reading-list UI and drawer state
-    get-bookmarks.test.ts
-    index.ts
-  host/
-    app.tsx                     # composition and application state
-    main.tsx                    # browser entry point
-    index.html
-    styles.css
-  index.ts                      # minimal package entrypoint
-vite.config.ts                  # serves and builds src/host
-tsconfig.host.json              # type-checks the host and Vite config
-vitest.config.ts                # keeps slice tests rooted at the package
+  hosts/                          # one folder per way to run the application
+    web/
+      main.tsx                    # composition root
+      main.test.tsx               # rendered scenario across every slice
+      index.tsx                   # browser entry point
+      index.html
+      styles.css
+  index.ts                        # minimal package entrypoint
+vite.config.ts                    # serves src/hosts/web and builds it to dist/hosts/web
+tsconfig.host.json                # type-checks the host and Vite config
+vitest.config.ts                  # keeps slice tests rooted at the package
 ```
 
 ### Slice responsibilities and communication
 
-- `get-products` owns the in-memory catalog query, search, category filtering, price sorting, and product view. Its query function is an implementation detail used by that view.
-- `toggle-bookmark` owns the pure state transition and the button that requests it. The transition returns a new bookmark list rather than mutating its input.
+Folder names tell features and slices apart:
+
+| Folder  | Named with                  | Examples                                              | Contains                                                                                     |
+| ------- | --------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Feature | A noun: the business area   | `bookmarks/`, `products/`                             | Slices that work on the same data, and the model or storage that at least two of them share. |
+| Slice   | A verb phrase: the use case | `toggle-bookmark/`, `get-bookmarks/`, `get-products/` | Everything one use case needs, from view to storage, unless the feature already shares it.   |
+
+Every slice lives in a feature folder, even when it is alone, as `get-products` is. VSA does not require this level. It is a convention of this example: each slice has a predictable location, and adding a second use case does not move the first one. The feature folder is only a grouping, so its name can match an entity, but it must not become an entity-wide service that implements every use case.
+
+- `get-products` owns the catalog query, search, category filtering, price sorting, and product view. No other slice needs its model or catalog, so both stay inside the slice.
+- `toggle-bookmark` owns the button, the command that saves or removes an item, and the `isBookmarked` rule that both use.
 - `get-bookmarks` owns the newest-first query and the reading-list view, including whether its drawer is open.
-- `host` owns the session's bookmark state and composes the three views. It passes a callback slot to the catalog and reading-list views so they can render the toggle button without importing one another.
+- `host` creates the bookmark store and passes it to the bookmark views. It also passes a callback slot to the catalog and reading-list views so they can render the toggle button without importing its slice.
 
-The bookmark slices use small `{ id, title }` contracts. The host supplies the saved snapshots to the reading-list view and applies the toggle command to its state. The similar shapes in the two slices are intentionally local: neither feature needs to import the other's model. That duplication keeps the feature dependency graph simple and makes each contract independently changeable.
+Pressing "Save for later" runs one slice from end to end:
 
-The public `src/index.ts` re-exports only what the host currently consumes: `GetProductsView`, `GetBookmarksView`, `Bookmark`, `toggleBookmark`, and `ToggleBookmarkButton`. Query helpers, their input types, and product implementation types stay inside their slices. Each slice `index.ts` exposes only the pieces needed by the package entrypoint. Tests for internal queries import their implementation directly; the toggle test uses the slice entrypoint because the command is part of the public surface.
+1. `ToggleBookmarkButton` calls the `toggleBookmark` command with the item and the store.
+2. The command reads the saved items, applies the `isBookmarked` rule, then writes the new list to the store.
+3. The store notifies its subscribers. The button updates its label, and the reading list passes the new items to its `getBookmarks` query.
 
-This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example chooses not to use them because the contracts are small and the features are independently understandable.
+The two bookmark slices never import each other. They share the `Bookmark` model and the store, which documents that items are kept from oldest to newest. That order is a documented convention, not a guarantee of the store: the command appends, and the query reverses. `bookmarks.test.ts` runs both together to protect it, and `main.test.tsx` checks the rendered result. Changing the shared model or store affects both slices; changing a view or a handler affects only its own slice.
+
+`oxlint.config.ts` enforces these boundaries. A slice cannot import from a parent folder or through the package name, except the shared bookmark model and store for bookmark slices. Those shared files cannot import a slice, and the host can only import the package entrypoint. When a feature gains a shared file, add it to the allowed paths there.
+
+The public `src/index.ts` re-exports only what the host consumes: `GetProductsView`, `GetBookmarksView`, `ToggleBookmarkButton`, `createBookmarkStore`, and `Bookmark`. Tests for handlers import them directly.
+
+This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example chooses not to use them, and shares a small model and store within a feature instead.
 
 ### Patterns and implementation choices
 
 The example uses a small set of patterns that solve present needs:
 
-| Pattern or choice                          | Where it appears                                            | Why it fits                                                                                                |
-| ------------------------------------------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Vertical slice / package by feature        | `get-products/`, `toggle-bookmark/`, `get-bookmarks/`       | A change to one capability has a clear home for its behavior, UI, and tests.                               |
-| Composition root                           | `host/app.tsx`                                              | One outer module wires the views and owns shared application state.                                        |
-| Transaction Script-style procedures        | `get-products.ts`, `get-bookmarks.ts`, `toggle-bookmark.ts` | Each small operation keeps its logic in a single function rather than a layered domain model.              |
-| Pure functions for queries and transitions | `get-products.ts`, `get-bookmarks.ts`, `toggle-bookmark.ts` | Inputs and outputs are explicit, results are deterministic, and tests need no database or framework setup. |
-| Function components and callback slots     | Slice views and `actionSlot` props                          | Views can compose a consumer-provided action without importing another slice.                              |
-| Immutable state updates                    | `toggleBookmark` and host state update                      | The command returns the next value and React receives a new state reference.                               |
-| Deliberate contract duplication            | Bookmark item shapes in the two bookmark slices             | The slices stay independent rather than sharing a cross-feature model for two fields.                      |
+| Pattern or choice                      | Where it appears                                            | Why it fits                                                                                            |
+| -------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Vertical slice / package by feature    | `products/*/`, `bookmarks/*/`                               | A change to one capability has a clear home for its behavior, UI, and tests.                           |
+| Composition root                       | `hosts/web/main.tsx`                                        | One outer module creates the store and wires the views.                                                |
+| Transaction Script-style procedures    | `get-products.ts`, `get-bookmarks.ts`, `toggle-bookmark.ts` | Each small operation keeps its logic in a single function rather than a layered domain model.          |
+| Shared model and store                 | `bookmark.ts`, `bookmark-store.ts`                          | Both bookmark slices use the same data, so its shape and storage have one owner.                       |
+| Direct storage access                  | `toggle-bookmark.ts`                                        | The command reads and writes the store itself. A repository or service layer would only forward calls. |
+| Function components and callback slots | Slice views and `actionSlot` props                          | Views can compose a consumer-provided action without importing another slice.                          |
+| Observable store                       | `bookmark-store.ts`, bookmark views                         | Views subscribe with React's `useSyncExternalStore`, so a command in one slice refreshes the others.   |
 
 ### What design pattern do the slices use?
 
 As [Martin Fowler describes Transaction Script](https://martinfowler.com/eaaCatalog/transactionScript.html), it "organizes all this logic primarily as a single procedure, making calls directly to the database or through a thin database wrapper." Each procedure handles one request and may validate input or perform calculations. Shared subtasks can be extracted into helper functions. A script may use a database transaction, but the pattern alone does not guarantee atomicity.
 
-The slice functions use a similar, simplified style: each handles one operation, while the React views and host handle presentation and state. For example, `toggleBookmark` checks the supplied list for an item's ID and returns a new list with that item added or all matching items removed:
+The slice handlers follow this style, with the in-memory store in place of the database. `toggleBookmark` reads the saved items, applies one rule, and writes the result:
 
 ```ts
-import { toggleBookmark } from "vertical-slice-architecture";
+export const toggleBookmark = (input: ToggleBookmarkInput) => {
+	const { item, store } = input;
+	const bookmarks = store.get();
 
-const item = { id: "quiet-algorithm", title: "The Quiet Algorithm" };
-const saved = toggleBookmark({ bookmarks: [], item }); // [item]
-const removed = toggleBookmark({ bookmarks: saved, item }); // []
+	if (isBookmarked(bookmarks, item.id)) {
+		store.set(
+			bookmarks.filter((bookmark) => {
+				return bookmark.id !== item.id;
+			}),
+		);
+
+		return;
+	}
+
+	store.set([...bookmarks, item]);
+};
 ```
 
-The function does not mutate its input, store the result, or access a database. The host applies the returned list to React state, which resets on reload. Similarly, `getProducts` filters and sorts the in-memory catalog, and `getBookmarks` returns bookmarks in reverse order.
+Similarly, `getProducts` filters and sorts the in-memory catalog, and `getBookmarks` returns the saved items in reverse order. The view reads them from the store, because React needs that subscription to refresh the list.
 
 This approach keeps small operations easy to follow and test without adding layers. As business rules grow or recur across operations, separate helpers or a domain model may be useful to avoid duplicating rules. VSA organizes code by capability; it does not require every slice to use Transaction Script or prevent a slice from using another internal design.
 
-There is no external I/O, persistence, or complex business invariant in this showcase. The slices are small, so they do not use Hexagonal Architecture or MVC, and repository, service, port, adapter, event-bus, and dependency-injection layers would add indirection without protecting a real boundary. If a slice later gains complex rules or replaceable I/O, those concerns can be introduced inside that slice without reorganizing the other slices.
+There is no external I/O, durable persistence, untrusted input, or complex business invariant in this showcase. The slices are small, so they do not use Hexagonal Architecture or MVC, and repository, service, event-bus, and dependency-injection layers would add indirection without protecting a real boundary. Input validation belongs in the handler once a slice receives data from outside the application. If a slice later gains complex rules or replaceable I/O, those concerns can be introduced inside that slice without reorganizing the other slices.
 
 ### Why this example uses functions instead of classes?
 
-VSA decides how to organize capabilities. It does not prescribe classes or functions. This example is functional because its current behavior is small and mostly stateless:
+VSA decides how to organize capabilities. It does not prescribe classes or functions. This example is functional because its current behavior is small:
 
-- Queries accept data and return data. They do not retain identity or mutable state between calls.
-- `toggleBookmark` is a deterministic state transition. The host owns the state and supplies the current value.
-- React components and hooks already use a function-oriented model. The view owns its local drawer or filter state; the host owns bookmark state.
-- Tests can exercise the query and transition functions directly without constructing an object graph.
+- Handlers receive the data or store they need as arguments, or read the constant catalog. They keep no state between calls.
+- The bookmark store is the only stateful part. A factory function keeps its state private, and each test creates its own store.
+- React components and hooks already use a function-oriented model. The views own their local drawer or filter state.
 
 Classes would be reasonable inside a slice if it acquired stateful collaborators, lifecycle management, rich invariants that need encapsulation, or multiple interchangeable implementations behind a contract. Constructor injection can make those dependencies explicit. A class does not, by itself, make a slice more independent or more testable, and adding one around a simple data transformation would add ceremony without an invariant to protect.
 
@@ -170,13 +220,13 @@ The key distinction is that VSA is primarily a way to organize application code 
 
 ### VSA and multi-agent development
 
-VSA can make agent tasks easier to scope because a slice directory groups the code, tests, and UI for one capability. An implementation task can name one slice, ask an agent to work there, and ask it to run the slice tests. The agent can often avoid loading unrelated features, which can reduce context and make the change easier to review. Small duplicated contracts may cost a few extra lines while avoiding a shared model change that would coordinate several slices.
+VSA can make agent tasks easier to scope because a slice directory groups the code, tests, and UI for one capability. An implementation task can name one slice, ask an agent to work there, and ask it to run the slice tests. The agent can often avoid loading unrelated features, which can reduce context and make the change easier to review. Changes to a feature's shared model or store still need coordination between its slices.
 
 This is a useful fit for multi-agent work, not an agent-specific architecture or a guarantee of conflict-free edits. The same boundaries help human contributors. The gains depend on tasks being genuinely independent:
 
 - Assign separate agents to separate slices when the requirements do not depend on each other.
 - Keep changes to `src/index.ts`, host wiring, package configuration, and cross-slice contracts with one integration owner. These are shared coordination points.
-- State each agent's owned paths and expected public contract. A folder boundary is a convention unless tooling or review enforces it.
+- State each agent's owned paths and expected public contract. Lint enforces the import boundaries here, not who edits which file.
 - Run the slice tests while working, then run the workspace checks and tests after integration.
 - Use separate branches or worktrees for concurrent writers. Separate folders reduce overlap, but do not isolate a shared working tree or prevent two agents from editing the same file.
 - Avoid splitting one tightly coupled feature across agents merely to increase parallelism. Coordination, conflict resolution, duplicated exploration, and extra context can cost more tokens than the parallel work saves.
@@ -185,7 +235,7 @@ Current tooling includes delegated subagents and, in some products, coordinated 
 
 ### Self-contained Systems and deployment boundaries
 
-A request slice is not automatically a [Self-contained System](https://scs-architecture.org/). This showcase is one application with its UI, catalog data, and bookmark state in one runtime. If catalog or bookmarks later become separate SCSs, each should own its domain data, logic, and UI, then integrate through stable APIs or asynchronous messaging rather than sharing business code or depending on another system during its request flow.
+A request slice is not automatically a [Self-contained System](https://scs-architecture.org/). This showcase is one application with its UI, catalog data, and bookmark store in one runtime. If catalog or bookmarks later become separate SCSs, each should own its domain data, logic, and UI, then integrate through stable APIs or asynchronous messaging rather than sharing business code or depending on another system during its request flow.
 
 ### References
 
