@@ -10,8 +10,9 @@ Scaffolded with `@adbayb/stack`; workflow scripts delegate to the `stack` binary
 - `vertical-slice-architecture`: An architectural approach to build modular, maintainable, and feature-oriented systems..
 - Repository: `git@github.com:adbayb/vertical-slice-architecture.git` (`adbayb/vertical-slice-architecture`).
 - `vertical-slice-architecture/`: publishable package (`src/index.ts`; colocated `src/*.test.ts` via vitest; `exports` point to `dist/**`; built with quickbundle).
-- `vertical-slice-architecture/src/host/`: composition root for the runnable catalog showcase; it is not exported from the package.
-- Root configs: `oxlint.config.ts`/`oxfmt.config.ts` re-export `@adbayb/stack` presets; `tsconfig.json` extends the shared preset; `turbo.json` is local. Extend, don't replace.
+- `vertical-slice-architecture/src/modules/<module>/`: business areas (singular noun) holding feature slices (verb phrase, such as `toggle-bookmark`) and entity slices (singular noun, such as `product`). Import a slice or a module only through its `index.ts`. Read the module `README.md` before changing a module, and update it when its slices, public surface, or rules change.
+- `vertical-slice-architecture/src/hosts/web/`: composition root for the runnable catalog showcase; it is not exported from the package.
+- Root configs: `oxfmt.config.ts` re-exports the `@adbayb/stack` preset; `oxlint.config.ts` extends it with the import boundaries between modules and slices (register new modules and entity slices in `ENTITY_SLICES`); `tsconfig.json` extends the shared preset; `turbo.json` is local. Extend, don't replace.
 - Workspace: `vertical-slice-architecture` (`pnpm-workspace.yaml`, `saveExact`). Add nested `AGENTS.md` for package-specific rules; nearest wins.
 
 ## Instruction precedence
