@@ -12,46 +12,29 @@
 		"url": "git@github.com:adbayb/vertical-slice-architecture.git",
 		"directory": "vertical-slice-architecture"
 	},
-	"files": [
-		"dist"
-	],
 	"type": "module",
-	"sideEffects": false,
-	"exports": {
-		"source": "./src/index.ts",
-		"types": "./dist/index.d.ts",
-		"require": "./dist/index.cjs",
-		"import": "./dist/index.mjs",
-		"default": "./dist/index.mjs"
-	},
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org"
-	},
 	"scripts": {
-		"build": "pnpm clean && quickbundle build && tsc -b tsconfig.host.json && vite build",
+		"build": "pnpm clean && tsc -b tsconfig.json && vite build",
 		"clean": "rm -rf dist",
-		"prepublishOnly": "pnpm build",
 		"start": "pnpm watch",
 		"test": "vitest --config vitest.config.ts --passWithNoTests --typecheck --reporter=verbose",
 		"watch": "vite"
 	},
 	"dependencies": {
-		"@adbayb/design-system": "^0.16.0"
+		"@adbayb/design-system": "^0.19.0"
 	},
 	"devDependencies": {
-		"@types/node": "26.6.11",
-		"@types/react": "19.3.0",
+		"@testing-library/dom": "10.4.2",
+		"@testing-library/react": "16.3.3",
+		"@types/node": "26.6.12",
+		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
-		"@vitejs/plugin-react": "6.3.0",
-		"quickbundle": "3.2.3",
+		"@vitejs/plugin-react": "6.4.0",
+		"happy-dom": "21.0.4",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
-		"typescript": "5.9.3",
-		"vite": "8.3.8",
+		"typescript": "7.1.2",
+		"vite": "8.4.6",
 		"vitest": "5.1.2"
-	},
-	"peerDependencies": {
-		"react": "^19.3.1"
 	}
 }

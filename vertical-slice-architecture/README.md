@@ -1,16 +1,18 @@
 <br>
 <div align="center">
-    <h1>📦 vertical-slice-architecture</h1>
+    <h1>🏗️ Vertical Slice Architecture</h1>
     <strong>An architectural approach to build modular, maintainable, and feature-oriented systems.</strong>
 </div>
 <br>
 <br>
 
-## ✨ Features
+## ✨ Overview
 
-- Organizes the catalog around `get-products`, `toggle-bookmark`, and `get-bookmarks` feature slices.
-- Keeps each slice's UI, behavior, and tests together, with no feature-to-feature imports.
-- Includes a React host with product search, category filtering, price sorting, and a session-only reading list.
+The website implements the same example as [Clean Architecture](https://github.com/adbayb/clean-architecture): browse products from an in-memory catalog, search titles and brands, filter categories, sort prices, and bookmark products. Open the bookmarks drawer to view or remove saved products. Bookmarks live in memory and disappear when the page is reloaded.
+
+The workspace uses the [Stack single-project template](https://github.com/adbayb/stack/tree/main/stack/templates/single-project), React, the [design system](https://github.com/adbayb/design-system), Vite, Vitest, pnpm, and Turborepo.
+
+The application is organized into `catalog` and `bookmark` modules. Each feature slice groups its view, handler, model dependencies, and tests. The React host is the composition root and imports module entrypoints rather than feature internals.
 
 <br>
 
@@ -18,144 +20,71 @@
 
 Use Node.js and pnpm versions matching the root `package.json` `devEngines`.
 
-1. Install the workspace dependencies:
+1. Install the locked dependencies:
 
     ```bash
     pnpm install --frozen-lockfile
     ```
 
-2. Start the catalog showcase:
+2. Start the development server and open the URL printed by Vite:
 
     ```bash
     pnpm watch
     ```
 
-    Vite starts the host from `src/host/` and prints the local URL.
-
-3. Run the slice tests:
+    The workspace starts the host from `src/hosts/web/`. To build and preview the production website:
 
     ```bash
-    pnpm --filter vertical-slice-architecture test
+    pnpm build
+    pnpm start
     ```
 
-The package entrypoint exposes the views, bookmark action, and `Bookmark` type used by the host. Query helpers remain internal to their slices. Bookmarks in the showcase live in React state and reset when the page reloads.
+3. Run the complete checks:
 
-<br>
-
-## 🌍 Ecosystem
-
-- TypeScript and React slices: `src/`
-- Composition host and Vite entrypoint: `src/host/`
-- Vitest tests colocated with each package slice
-- UI components from `@adbayb/design-system`
+    ```bash
+    pnpm test
+    pnpm check
+    ```
 
 <br>
 
 ## 🏗️ Architecture
 
-This project uses Vertical Slice Architecture (VSA) to group code by capability. A slice keeps the code that changes together, including its behavior, UI, and tests. The host is the composition root: it connects slices into one runnable application and owns application-wide bookmark state.
+This project uses Vertical Slice Architecture (VSA) to group code by capability. A slice keeps the code that changes together, including its behavior, UI, and tests. The host is the composition root: it creates the bookmark store and connects the slices into one runnable application. It holds no feature rule.
 
 ```mermaid
 flowchart TD
-    Host["host: composes views and owns bookmark state"]
-    Host --> ProductsView["get-products: UI"]
-    ProductsView --> ProductsQuery["get-products: query"]
-    Host --> BookmarksView["get-bookmarks: UI"]
-    BookmarksView --> BookmarksQuery["get-bookmarks: query"]
-    Host --> Toggle["toggle-bookmark: state transition and button"]
+    Host["host: creates the store and composes views"]
+    Host --> ProductsView
+    Host --> ToggleView
+    Host --> BookmarksView
+    subgraph Catalog["catalog module"]
+        subgraph GetProducts["get-products slice"]
+            ProductsView["view"] --> ProductsQuery["query"]
+        end
+        ProductsQuery --> Product["product slice: model and in-memory catalog"]
+    end
+    subgraph Bookmarks["bookmark module"]
+        subgraph Toggle["toggle-bookmark slice"]
+            ToggleView["button"] --> ToggleCommand["command"]
+        end
+        subgraph Get["get-bookmarks slice"]
+            BookmarksView["view"] --> BookmarksQuery["query"]
+        end
+        ToggleCommand --> Store["bookmark slice: model and in-memory store"]
+        BookmarksView --> Store
+    end
 ```
 
-The source tree makes those boundaries visible:
+### When Vertical Slice Architecture fits
 
-```text
-src/
-  get-products/
-    get-products.ts             # catalog query and filtering
-    get-products-view.tsx       # search, category, sort, and product UI
-    get-products.test.ts
-    index.ts                    # slice surface used by the package entrypoint
-  toggle-bookmark/
-    toggle-bookmark.ts          # immutable add/remove transition
-    toggle-bookmark-button.tsx
-    toggle-bookmark.test.ts
-    index.ts
-  get-bookmarks/
-    get-bookmarks.ts            # newest-first bookmark query
-    get-bookmarks-view.tsx      # reading-list UI and drawer state
-    get-bookmarks.test.ts
-    index.ts
-  host/
-    app.tsx                     # composition and application state
-    main.tsx                    # browser entry point
-    index.html
-    styles.css
-  index.ts                      # minimal package entrypoint
-vite.config.ts                  # serves and builds src/host
-tsconfig.host.json              # type-checks the host and Vite config
-vitest.config.ts                # keeps slice tests rooted at the package
-```
+VSA fits applications whose capabilities change through distinct user-facing requests. A slice gives one use case a clear home for behavior, UI, tests, and the few shared dependencies it needs.
 
-### Slice responsibilities and communication
+The trade-offs are that cross-cutting changes can span several slices and that an entity slice becomes a coordination point for its feature slices. Shared rules should live in a module-owned entity slice or a small helper instead of being copied into every feature.
 
-- `get-products` owns the in-memory catalog query, search, category filtering, price sorting, and product view. Its query function is an implementation detail used by that view.
-- `toggle-bookmark` owns the pure state transition and the button that requests it. The transition returns a new bookmark list rather than mutating its input.
-- `get-bookmarks` owns the newest-first query and the reading-list view, including whether its drawer is open.
-- `host` owns the session's bookmark state and composes the three views. It passes a callback slot to the catalog and reading-list views so they can render the toggle button without importing one another.
+The simple showcase does not need external I/O, durable persistence, replaceable infrastructure, or complex domain invariants. Repository, service, event-bus, and dependency-injection layers would add indirection without protecting a real boundary. A complex slice can introduce those concerns locally without reorganizing the rest of the application.
 
-The bookmark slices use small `{ id, title }` contracts. The host supplies the saved snapshots to the reading-list view and applies the toggle command to its state. The similar shapes in the two slices are intentionally local: neither feature needs to import the other's model. That duplication keeps the feature dependency graph simple and makes each contract independently changeable.
-
-The public `src/index.ts` re-exports only what the host currently consumes: `GetProductsView`, `GetBookmarksView`, `Bookmark`, `toggleBookmark`, and `ToggleBookmarkButton`. Query helpers, their input types, and product implementation types stay inside their slices. Each slice `index.ts` exposes only the pieces needed by the package entrypoint. Tests for internal queries import their implementation directly; the toggle test uses the slice entrypoint because the command is part of the public surface.
-
-This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example chooses not to use them because the contracts are small and the features are independently understandable.
-
-### Patterns and implementation choices
-
-The example uses a small set of patterns that solve present needs:
-
-| Pattern or choice                          | Where it appears                                            | Why it fits                                                                                                |
-| ------------------------------------------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Vertical slice / package by feature        | `get-products/`, `toggle-bookmark/`, `get-bookmarks/`       | A change to one capability has a clear home for its behavior, UI, and tests.                               |
-| Composition root                           | `host/app.tsx`                                              | One outer module wires the views and owns shared application state.                                        |
-| Transaction Script-style procedures        | `get-products.ts`, `get-bookmarks.ts`, `toggle-bookmark.ts` | Each small operation keeps its logic in a single function rather than a layered domain model.              |
-| Pure functions for queries and transitions | `get-products.ts`, `get-bookmarks.ts`, `toggle-bookmark.ts` | Inputs and outputs are explicit, results are deterministic, and tests need no database or framework setup. |
-| Function components and callback slots     | Slice views and `actionSlot` props                          | Views can compose a consumer-provided action without importing another slice.                              |
-| Immutable state updates                    | `toggleBookmark` and host state update                      | The command returns the next value and React receives a new state reference.                               |
-| Deliberate contract duplication            | Bookmark item shapes in the two bookmark slices             | The slices stay independent rather than sharing a cross-feature model for two fields.                      |
-
-### What design pattern do the slices use?
-
-As [Martin Fowler describes Transaction Script](https://martinfowler.com/eaaCatalog/transactionScript.html), it "organizes all this logic primarily as a single procedure, making calls directly to the database or through a thin database wrapper." Each procedure handles one request and may validate input or perform calculations. Shared subtasks can be extracted into helper functions. A script may use a database transaction, but the pattern alone does not guarantee atomicity.
-
-The slice functions use a similar, simplified style: each handles one operation, while the React views and host handle presentation and state. For example, `toggleBookmark` checks the supplied list for an item's ID and returns a new list with that item added or all matching items removed:
-
-```ts
-import { toggleBookmark } from "vertical-slice-architecture";
-
-const item = { id: "quiet-algorithm", title: "The Quiet Algorithm" };
-const saved = toggleBookmark({ bookmarks: [], item }); // [item]
-const removed = toggleBookmark({ bookmarks: saved, item }); // []
-```
-
-The function does not mutate its input, store the result, or access a database. The host applies the returned list to React state, which resets on reload. Similarly, `getProducts` filters and sorts the in-memory catalog, and `getBookmarks` returns bookmarks in reverse order.
-
-This approach keeps small operations easy to follow and test without adding layers. As business rules grow or recur across operations, separate helpers or a domain model may be useful to avoid duplicating rules. VSA organizes code by capability; it does not require every slice to use Transaction Script or prevent a slice from using another internal design.
-
-There is no external I/O, persistence, or complex business invariant in this showcase. The slices are small, so they do not use Hexagonal Architecture or MVC, and repository, service, port, adapter, event-bus, and dependency-injection layers would add indirection without protecting a real boundary. If a slice later gains complex rules or replaceable I/O, those concerns can be introduced inside that slice without reorganizing the other slices.
-
-### Why this example uses functions instead of classes?
-
-VSA decides how to organize capabilities. It does not prescribe classes or functions. This example is functional because its current behavior is small and mostly stateless:
-
-- Queries accept data and return data. They do not retain identity or mutable state between calls.
-- `toggleBookmark` is a deterministic state transition. The host owns the state and supplies the current value.
-- React components and hooks already use a function-oriented model. The view owns its local drawer or filter state; the host owns bookmark state.
-- Tests can exercise the query and transition functions directly without constructing an object graph.
-
-Classes would be reasonable inside a slice if it acquired stateful collaborators, lifecycle management, rich invariants that need encapsulation, or multiple interchangeable implementations behind a contract. Constructor injection can make those dependencies explicit. A class does not, by itself, make a slice more independent or more testable, and adding one around a simple data transformation would add ceremony without an invariant to protect.
-
-The neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture) chooses classes for different reasons: its entities, interactors, controllers, presenters, and gateways model explicit roles, constructor-owned dependencies, and domain invariants. Its README also demonstrates functional factories and compares the trade-offs. Those choices are appropriate to that example and are not requirements of VSA. The two approaches can be combined: organize by slice, then choose classes or functions inside each slice based on the behavior being modeled.
-
-### How VSA differs from other architecture styles?
+#### Comparison with other architecture styles
 
 These styles answer different questions and can be combined:
 
@@ -168,45 +97,194 @@ These styles answer different questions and can be combined:
 
 The key distinction is that VSA is primarily a way to organize application code by capability. It does not require each feature to have identical layers, does not force a service/repository structure, and does not imply a microservice or deployment boundary. For this application's simple slices, the vertical folder is the sufficient boundary; more complex slices can use Clean or Hexagonal structure locally.
 
-### VSA and multi-agent development
+### Design principles
 
-VSA can make agent tasks easier to scope because a slice directory groups the code, tests, and UI for one capability. An implementation task can name one slice, ask an agent to work there, and ask it to run the slice tests. The agent can often avoid loading unrelated features, which can reduce context and make the change easier to review. Small duplicated contracts may cost a few extra lines while avoiding a shared model change that would coordinate several slices.
+- Keep application behavior together with the use case that changes it.
+- Give each request a handler in its own feature slice.
+- Maximize cohesion within a slice and minimize coupling between slices.
+- Organize by capability rather than by technical role.
+- Keep modules independent and compose them only at the host.
+- Choose the simplest implementation that satisfies the use case.
+- Share models and storage through explicit entity slices, not through cross-module imports.
+- Refactor when complexity or repeated rules justify a new abstraction.
+- Test behavior at the slice level and integrate public contracts at the module and host levels.
 
-This is a useful fit for multi-agent work, not an agent-specific architecture or a guarantee of conflict-free edits. The same boundaries help human contributors. The gains depend on tasks being genuinely independent:
+### Modularity and Vertical Slice Architecture
 
-- Assign separate agents to separate slices when the requirements do not depend on each other.
-- Keep changes to `src/index.ts`, host wiring, package configuration, and cross-slice contracts with one integration owner. These are shared coordination points.
-- State each agent's owned paths and expected public contract. A folder boundary is a convention unless tooling or review enforces it.
-- Run the slice tests while working, then run the workspace checks and tests after integration.
-- Use separate branches or worktrees for concurrent writers. Separate folders reduce overlap, but do not isolate a shared working tree or prevent two agents from editing the same file.
-- Avoid splitting one tightly coupled feature across agents merely to increase parallelism. Coordination, conflict resolution, duplicated exploration, and extra context can cost more tokens than the parallel work saves.
+The application is a modular monolith: one package and one deployment, split into modules by business area. A module owns its data, vocabulary, and public `index.ts`; a slice owns one use case or entity.
 
-Current tooling includes delegated subagents and, in some products, coordinated agent teams and worktree-based parallel sessions. Claude Code documents agent teams as experimental, recommends them for independently owned tasks, and warns about extra coordination and token costs when tasks depend on one another or edit the same files. GitHub Copilot also supports agentic research, implementation, tests, and review in repository workflows. These are tooling capabilities, not properties guaranteed by VSA. VSA makes ownership boundaries easier to name; task decomposition, workspace isolation, contract ownership, and verification remain necessary.
+|                | Module                                              | Slice                               |
+| -------------- | --------------------------------------------------- | ----------------------------------- |
+| Question       | Which part of the business is this?                 | What does the application do there? |
+| Owns           | Its data, its vocabulary, and its public `index.ts` | One use case, or one entity         |
+| Shares through | The host, which composes modules                    | The entity slice of its module      |
+| Suits          | A team, over time                                   | One task, for a person or an agent  |
 
-### Self-contained Systems and deployment boundaries
+A module can choose its own internal design. A module with complex rules could adopt Clean Architecture layers while the others stay simple, as long as its `index.ts` keeps the same contract.
 
-A request slice is not automatically a [Self-contained System](https://scs-architecture.org/). This showcase is one application with its UI, catalog data, and bookmark state in one runtime. If catalog or bookmarks later become separate SCSs, each should own its domain data, logic, and UI, then integrate through stable APIs or asynchronous messaging rather than sharing business code or depending on another system during its request flow.
+Modules stay folders here. Separate packages would add build and version work, which pays off only when modules need separate releases or stricter isolation than lint provides.
 
-### References
+These boundaries also help scope multi-agent work. Assign independent slices to agents with explicit paths and expected contracts. Colocating behavior, UI, and tests lets each agent focus on the relevant capability, potentially reducing context and making changes easier to review.
+
+Parallel work still needs coordination. Give shared entity slices, module entrypoints, host wiring, lint configuration, and the lockfile an integration owner. Use separate branches or worktrees for concurrent writers, run focused tests while working, and run workspace checks after integration. Folder boundaries do not prevent conflicting edits, and splitting dependent tasks can cost more coordination than it saves.
+
+### Source layout
+
+The source tree makes those boundaries visible:
+
+```text
+src/
+  modules/
+    bookmark/                       # module: one business area
+      bookmark/                     # entity slice
+        bookmark.ts                 # model
+        bookmark-store.ts           # infrastructure: in-memory storage
+        bookmark-store.test.ts
+        index.ts
+      toggle-bookmark/              # feature slice (command)
+        toggle-bookmark-button.tsx  # view
+        toggle-bookmark.ts          # handler: saves or removes an item in the store
+        toggle-bookmark.test.ts
+        index.ts
+      get-bookmarks/                # feature slice (query)
+        get-bookmarks-view.tsx      # view: reading list and drawer state
+        get-bookmarks.ts            # handler: newest-first query on the saved items
+        get-bookmarks.test.ts
+        get-bookmarks-view.test.tsx
+        index.ts
+      bookmark.test.ts              # scenario across both feature slices
+      index.ts                      # module surface used by the host
+    catalog/                        # module
+      product/                      # entity slice
+        product.ts                  # model
+        product-catalog.ts          # infrastructure: in-memory catalog
+        index.ts
+      get-products/                 # feature slice (query)
+        get-products-view.tsx       # view: search, category, sort, and products
+        get-products.ts             # handler: filtering and sorting
+        get-products.test.ts
+        get-products-view.test.tsx
+        index.ts
+      index.ts
+  hosts/                          # one folder per way to run the application
+    web/
+      main.tsx                    # composes the views of every module
+      main.test.tsx               # rendered scenario across every slice
+      index.tsx                   # browser entry point: creates the store
+      index.html
+      styles.css
+vite.config.ts                    # serves src/hosts/web and builds it to dist/hosts/web
+tsconfig.json                     # type-checks source and Vite config
+vitest.config.ts                  # keeps slice tests rooted at the package
+```
+
+### Components and naming conventions
+
+Folder names tell what each level is for:
+
+| Element       | Naming convention                | Examples                                              | Contains                                                          |
+| ------------- | -------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| Module        | Singular noun: the business area | `bookmark/`, `catalog/`                               | The slices of this area.                                          |
+| Feature slice | Verb phrase: the use case        | `toggle-bookmark/`, `get-bookmarks/`, `get-products/` | The view and handler of one use case, with their tests.           |
+| Entity slice  | Singular noun: the entity        | `bookmark/`, `product/`                               | The model, storage, and shared rules that the feature slices use. |
+
+Use kebab-case for folders and file names unless tooling mandates another name. The verb also tells the type of a feature slice: `get` is a query and never changes state; any other verb, such as `toggle`, is a command.
+
+Every slice lives in a module, even when a module has a single use case, as `catalog` does. VSA requires neither modules nor entity slices. They are conventions shared with the neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture), so both repositories can be compared module by module. One name differs: the reading list is `get-bookmarks` here and `view-bookmarks` there, because this example uses `get` for every query. With these conventions, each slice has a predictable location, and adding a second use case does not move the first one. An entity slice must not become an entity-wide service that implements every use case.
+
+The host creates the bookmark store and passes it to the bookmark views. It also passes a callback slot to the catalog and reading-list views so they can render the toggle button without importing its slice.
+
+The catalog uses integer US cents for prices and preserves catalog order as the default "Featured" order. The bookmark module accepts any item with an `id` and `title`, not just products, and stores items in memory until the page reloads.
+
+The two bookmark feature slices never import each other. They share the `Bookmark` model and the store through the `bookmark` entity slice, which documents that items are kept from oldest to newest. That order is a documented convention, not a guarantee of the store: the command appends, and the query reverses. `bookmark.test.ts` runs both together to protect it, and `main.test.tsx` checks the rendered result. Changing the entity slice affects both feature slices; changing a view or a handler affects only its own slice, except for the stored order that both handlers rely on.
+
+`oxlint.config.ts` enforces these boundaries. A feature slice can only import the entity slice of its own module, through its `index.ts`. An entity slice cannot import other slices, modules never import each other, and the host can only import module entrypoints. When you add a module or an entity slice, register it in `ENTITY_SLICES` there; until then, lint rejects imports of that entity slice. The rules assume flat slices: before adding subfolders inside a slice, such as Clean Architecture layers, extend them to allow imports within that slice.
+
+The `catalog` entrypoint exposes `GetProductsView`, which accepts an `actionSlot` for each product. The `bookmark` entrypoint exposes `ToggleBookmarkButton`, `GetBookmarksView`, `createBookmarkStore`, and the `Bookmark` and `BookmarkStore` types. `GetBookmarksView` also accepts an `actionSlot`; the host creates one store and passes it to both bookmark views. Tests for handlers import them directly.
+
+This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example chooses not to use them, and shares a small model and store within a module instead.
+
+The import lint is stricter than the article, which finds "rigid rules around dependency management" rarely useful. It is a choice of this example, not a VSA rule: it keeps the scope of a team or an agent explicit. Relax it when a rule costs more than it protects.
+
+### Patterns and implementation choices
+
+#### Request handlers and command-query separation
+
+[Bogard organizes vertical slices around distinct requests](https://www.jimmybogard.com/vertical-slice-architecture/), grouping the concerns that change together. Here, each feature slice has a handler function for its use case, alongside its view and tests. The view handles interaction and rendering; the handler owns the operation's application logic.
+
+| Slice             | Handler          | Request                                                                               |
+| ----------------- | ---------------- | ------------------------------------------------------------------------------------- |
+| `get-products`    | `getProducts`    | Queries the in-memory catalog, filtering by search and category and sorting by price. |
+| `get-bookmarks`   | `getBookmarks`   | Queries the supplied bookmarks, returning them newest first without changing them.    |
+| `toggle-bookmark` | `toggleBookmark` | Commands the bookmark store to save or remove an item.                                |
+
+This follows command-query separation (CQS): queries return data without changing state, while commands change state. Separating these operations alone does not require a message bus, a handler class, separate databases, or a full CQRS architecture.
+
+The toggle slice also owns `isBookmarked`, used by its handler and button. The bookmarks view owns its drawer state.
+
+The handlers use small procedures similar to [Transaction Script](https://martinfowler.com/eaaCatalog/transactionScript.html): `getProducts` reads the catalog, `getBookmarks` receives its input, and `toggleBookmark` works directly with the supplied store. Tests call each handler directly; the module and host tests cover interactions across slices.
+
+#### Composition and internal design
+
+The composition root creates the bookmark store and wires views. React function components use callback slots to compose actions without importing another slice. The observable store refreshes views through `useSyncExternalStore`.
+
+VSA does not require every slice to use Transaction Script or the same internal design. Start with the simplest implementation, then extract helpers or a domain model when rules grow or recur. Repository, service, event-bus, and dependency-injection layers add indirection when this showcase has no replaceable I/O or complex invariant to protect.
+
+#### Class-based and functional approaches
+
+VSA decides how to organize capabilities. It does not prescribe classes or functions. This example is functional because its current behavior is small:
+
+- Handlers receive the data or store they need as arguments, or read the constant catalog. They keep no state between calls.
+- The bookmark store is the only stateful part. A factory function keeps its state private, and each test creates its own store.
+- React components and hooks already use a function-oriented model. The views own their local drawer or filter state.
+
+Classes would be reasonable inside a slice if it acquired stateful collaborators, lifecycle management, rich invariants that need encapsulation, or multiple interchangeable implementations behind a contract. Constructor injection can make those dependencies explicit. A class does not, by itself, make a slice more independent or more testable, and adding one around a simple data transformation would add ceremony without an invariant to protect.
+
+The neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture) chooses classes for different reasons: its entities, interactors, controllers, presenters, and gateways model explicit roles, constructor-owned dependencies, and domain invariants. Its README also demonstrates functional factories and compares the trade-offs. Those choices are appropriate to that example and are not requirements of VSA. The two approaches can be combined: organize by slice, then choose classes or functions inside each slice based on the behavior being modeled.
+
+### Development and testing strategy
+
+To add a use case:
+
+1. Create a feature slice named with a verb phrase in its module, with its view, handler, tests, and `index.ts`.
+2. Export the view from the module `index.ts`.
+3. Compose the view in `src/hosts/web/main.tsx`.
+4. Update this README when the module's slices, public surface, or rules change.
+
+Existing slices should not change. If they do, check whether the new behavior belongs to one of them, or whether a rule must move to the entity slice.
+
+Tests are colocated with the code they exercise. Handler tests call functions directly, view tests render components, module tests run slices together, and the host test covers the rendered application.
+
+Run a focused slice or module suite while working:
+
+```bash
+pnpm --filter vertical-slice-architecture exec vitest run src/modules/bookmark
+pnpm --filter vertical-slice-architecture exec vitest run src/modules/catalog
+```
+
+Run `pnpm test` and `pnpm check` after integrating changes. Vitest keeps tests rooted at the package, and `oxlint.config.ts` checks module and slice import boundaries.
+
+## 📚 Resources
 
 - [Vertical Slice Architecture by Jimmy Bogard](https://www.jimmybogard.com/vertical-slice-architecture/)
+- [Contoso University by Jimmy Bogard](https://github.com/jbogard/ContosoUniversityDotNetCore-Pages): a Vertical Slice Architecture implementation by the author of the article
 - [Clean Architecture example](https://github.com/adbayb/clean-architecture)
-- [Self-contained Systems](https://scs-architecture.org/)
-- [Claude Code subagents](https://code.claude.com/docs/en/sub-agents)
-- [Claude Code agent teams](https://code.claude.com/docs/en/agent-teams)
-- [Parallel Claude Code sessions with worktrees](https://code.claude.com/docs/en/common-workflows#run-parallel-sessions-with-worktrees)
-- [GitHub Copilot on GitHub.com and GitHub Mobile](https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github)
+- [Hexagonal Architecture example](https://github.com/adbayb/hexagonal-architecture)
+- [Stack single-project template](https://github.com/adbayb/stack/tree/main/stack/templates/single-project): workspace bootstrap and tooling
+- [Design system](https://github.com/adbayb/design-system): shared React components
 
 <br>
 
 ## ✍️ Contribution
 
-See the [contribution guide](../CONTRIBUTING.md).
+Keep behavior and tests next to the slice they cover. Run `pnpm fix` to format and lint the workspace, then `pnpm test` and `pnpm check` before submitting changes. Use Conventional Commits and add a changeset for non-internal changes.
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for repository guidance.
 
 <br>
 
 ## 📖 License
 
-[MIT](../LICENSE "License MIT")
+[MIT](./LICENSE "License MIT")
 
 <br>
