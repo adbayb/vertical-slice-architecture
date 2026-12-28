@@ -2,23 +2,23 @@ import { describe, expect, test } from "vitest";
 import { createBookmarkStore } from "../bookmark";
 import { toggleBookmark } from "./toggle-bookmark";
 
-const firstBook = { id: "first-book", title: "First Book" };
-const secondBook = { id: "second-book", title: "Second Book" };
+const firstProduct = { id: "first-product", title: "First Product" };
+const secondProduct = { id: "second-product", title: "Second Product" };
 
 describe(toggleBookmark, () => {
 	test("should save an unsaved item after the existing ones", () => {
 		const store = createBookmarkStore();
 
-		toggleBookmark({ item: firstBook, store });
-		toggleBookmark({ item: secondBook, store });
-		expect(store.get()).toStrictEqual([firstBook, secondBook]);
+		toggleBookmark({ item: firstProduct, store });
+		toggleBookmark({ item: secondProduct, store });
+		expect(store.get()).toStrictEqual([firstProduct, secondProduct]);
 	});
 
 	test("should remove a saved item and keep the others", () => {
 		const store = createBookmarkStore();
 
-		store.set([firstBook, secondBook, firstBook]);
-		toggleBookmark({ item: firstBook, store });
-		expect(store.get()).toStrictEqual([secondBook]);
+		store.set([firstProduct, secondProduct, firstProduct]);
+		toggleBookmark({ item: firstProduct, store });
+		expect(store.get()).toStrictEqual([secondProduct]);
 	});
 });

@@ -8,7 +8,7 @@ import { GetBookmarksView } from "./get-bookmarks-view";
 describe(GetBookmarksView, () => {
 	afterEach(cleanup);
 
-	test("should open an empty reading list and close it", async () => {
+	test("should open an empty bookmarks drawer and close it", async () => {
 		render(
 			<DesignSystemProvider language="en">
 				<GetBookmarksView
@@ -21,11 +21,11 @@ describe(GetBookmarksView, () => {
 		);
 
 		expect(screen.queryByRole("dialog")).toBeNull();
-		fireEvent.click(screen.getByRole("button", { name: "Reading list (0)" }));
+		fireEvent.click(screen.getByRole("button", { name: "Bookmarks (0)" }));
 
 		const readingList = await screen.findByRole("dialog");
 
-		expect(readingList.textContent).toContain("Your list is empty.");
+		expect(readingList.textContent).toContain("No bookmarks yet.");
 		fireEvent.click(screen.getByRole("button", { name: /close/iu }));
 
 		await waitFor(() => {

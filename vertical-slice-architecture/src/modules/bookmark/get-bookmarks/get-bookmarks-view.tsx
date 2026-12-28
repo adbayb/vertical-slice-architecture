@@ -13,7 +13,7 @@ type GetBookmarksViewProps = {
  * Displays the saved items owned by the bookmark feature.
  *
  * @param props - The action rendered next to each item and the bookmark store.
- * @returns The reading-list drawer.
+ * @returns The bookmarks drawer.
  */
 export const GetBookmarksView = (props: GetBookmarksViewProps) => {
 	const { actionSlot, store } = props;
@@ -29,10 +29,10 @@ export const GetBookmarksView = (props: GetBookmarksViewProps) => {
 				}}
 				variant="secondary"
 			>
-				Reading list ({savedItems.length})
+				Bookmarks ({savedItems.length})
 			</Button>
 			<Drawer
-				title={`Reading list (${savedItems.length})`}
+				title={`Bookmarks (${savedItems.length})`}
 				isOpen={isOpen}
 				onClose={() => {
 					setIsOpen(false);
@@ -44,7 +44,7 @@ export const GetBookmarksView = (props: GetBookmarksViewProps) => {
 				>
 					{savedItems.length === 0 ? (
 						<Typography variant="caption">
-							Your list is empty. Save a book from the catalog to keep it close.
+							No bookmarks yet. Bookmark a product to find it back here.
 						</Typography>
 					) : (
 						savedItems.map((bookmark) => {

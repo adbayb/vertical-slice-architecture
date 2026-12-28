@@ -5,15 +5,24 @@ import { toggleBookmark } from "./toggle-bookmark/toggle-bookmark";
 
 describe("bookmark module", () => {
 	test("should list a re-saved item first", () => {
-		const firstBook = { id: "first-book", title: "First Book" };
-		const secondBook = { id: "second-book", title: "Second Book" };
+		const firstProduct = { id: "first-product", title: "First Product" };
+		const secondProduct = { id: "second-product", title: "Second Product" };
 		const store = createBookmarkStore();
 
-		toggleBookmark({ item: firstBook, store });
-		toggleBookmark({ item: secondBook, store });
-		expect(getBookmarks({ bookmarks: store.get() })).toStrictEqual([secondBook, firstBook]);
-		toggleBookmark({ item: firstBook, store });
-		toggleBookmark({ item: firstBook, store });
-		expect(getBookmarks({ bookmarks: store.get() })).toStrictEqual([firstBook, secondBook]);
+		toggleBookmark({ item: firstProduct, store });
+		toggleBookmark({ item: secondProduct, store });
+
+		expect(getBookmarks({ bookmarks: store.get() })).toStrictEqual([
+			secondProduct,
+			firstProduct,
+		]);
+
+		toggleBookmark({ item: firstProduct, store });
+		toggleBookmark({ item: firstProduct, store });
+
+		expect(getBookmarks({ bookmarks: store.get() })).toStrictEqual([
+			firstProduct,
+			secondProduct,
+		]);
 	});
 });
