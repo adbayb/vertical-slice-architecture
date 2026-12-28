@@ -35,8 +35,8 @@ export const Main = (props: MainProps) => {
 						orientation="horizontal"
 					>
 						<PageHeader
-							title="Commonplace Books"
-							description="A small, thoughtful catalog. Keep the titles you want to return to."
+							title="Products"
+							description="Browse the catalog and keep the products you like in your bookmarks."
 						/>
 						<GetBookmarksView
 							actionSlot={renderBookmarkAction}

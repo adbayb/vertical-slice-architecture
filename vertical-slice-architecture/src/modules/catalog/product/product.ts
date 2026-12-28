@@ -1,10 +1,8 @@
-/** A book in the catalog. Prices use integer US cents. */
+/** A product offered by the catalog, with its price in US dollars. */
 export type Product = Readonly<{
 	id: string;
 	title: string;
-	description: string;
-	author: string;
-	category: string;
-	cover: "blue" | "green" | "orange" | "violet";
-	priceCents: number;
+	brand: string | undefined;
+	price: number;
+	thumbnail: string;
 }>;

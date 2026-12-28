@@ -1,44 +1,49 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { createBookmarkStore } from "../../modules/bookmark";
 import { Main } from "./main";
 
 describe(Main, () => {
-	afterEach(cleanup);
+	afterEach(() => {
+		cleanup();
+		vi.unstubAllGlobals();
+	});
 
 	test("should render on the server", () => {
 		expect(renderToString(<Main bookmarkStore={createBookmarkStore()} />)).toContain(
-			"Save for later",
+			"Products",
 		);
 	});
 
-	test("should update the catalog and the reading list when books are saved and removed", async () => {
+	test("should update the catalog and bookmarks when products are saved and removed", async () => {
+		vi.stubGlobal("fetch", () => {
+			return Response.json({
+				products: [
+					{ id: 1, title: "Phone", price: 99, thumbnail: "image" },
+					{ id: 2, title: "Phone", price: 49, thumbnail: "image" },
+				],
+			});
+		});
+
 		render(<Main bookmarkStore={createBookmarkStore()} />);
 
-		const [firstBook, secondBook] = screen.getAllByRole("button", { name: "Save for later" });
+		const [firstProduct] = await screen.findAllByRole("button", {
+			name: "Bookmark",
+		});
 
-		fireEvent.click(firstBook as HTMLElement);
-		fireEvent.click(secondBook as HTMLElement);
-		expect(firstBook?.textContent).toBe("Saved");
-		expect(secondBook?.textContent).toBe("Saved");
-		fireEvent.click(screen.getByRole("button", { name: "Reading list (2)" }));
+		fireEvent.click(firstProduct as HTMLElement);
+		expect(firstProduct?.textContent).toBe("Remove");
+		expect(screen.getAllByRole("button", { name: "Bookmark" })).toHaveLength(1);
+		fireEvent.click(screen.getByRole("button", { name: "Bookmarks (1)" }));
 
 		const readingList = within(await screen.findByRole("dialog"));
-		const titles = readingList.getAllByText(/The Quiet Algorithm|Gardens of Tomorrow/u);
 
-		expect(
-			titles.map((title) => {
-				return title.textContent;
-			}),
-		).toStrictEqual(["Gardens of Tomorrow", "The Quiet Algorithm"]);
-
-		const [removeNewest] = readingList.getAllByRole("button", { name: "Saved" });
-
-		fireEvent.click(removeNewest as HTMLElement);
-		expect(readingList.queryByText("Gardens of Tomorrow")).toBeNull();
-		expect(readingList.getByText("The Quiet Algorithm")).toBeDefined();
-		expect(secondBook?.textContent).toBe("Save for later");
+		expect(readingList.getByText("Phone")).toBeDefined();
+		expect(readingList.getAllByRole("button", { name: "Remove" })).toHaveLength(1);
+		fireEvent.click(readingList.getByRole("button", { name: "Remove" }));
+		expect(readingList.queryByText("Phone")).toBeNull();
+		expect(firstProduct?.textContent).toBe("Bookmark");
 	});
 });

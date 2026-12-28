@@ -10,7 +10,7 @@ type ToggleBookmarkButtonProps = {
 };
 
 /**
- * Renders the action for adding or removing an item from the reading list.
+ * Renders the action for adding or removing an item from bookmarks.
  *
  * @param props - The item to toggle and the bookmark store.
  * @returns A button that toggles the bookmark.
@@ -27,7 +27,7 @@ export const ToggleBookmarkButton = (props: ToggleBookmarkButtonProps) => {
 			}}
 			variant={isSaved ? "secondary" : "primary"}
 		>
-			{isSaved ? "Saved" : "Save for later"}
+			{isSaved ? "Remove" : "Bookmark"}
 		</Button>
 	);
 };

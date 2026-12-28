@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import type { Bookmark } from "./bookmark";
 import { createBookmarkStore } from "./bookmark-store";
 
-const bookmarks = [{ id: "first-book", title: "First Book" }];
+const bookmarks = [{ id: "first-product", title: "First Product" }];
 
 describe(createBookmarkStore, () => {
 	test("should give listeners the new items until they unsubscribe", () => {

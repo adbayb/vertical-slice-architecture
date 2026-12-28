@@ -1,45 +1,61 @@
 import { describe, expect, test } from "vitest";
-import { getProducts } from "./get-products";
+import { getProducts, ProductCatalogUnavailableError } from "./get-products";
 
 describe(getProducts, () => {
-	test.each([
-		{ expectedIds: ["patient-machines"], field: "title", search: "patient machines" },
-		{
-			expectedIds: ["quiet-algorithm", "patient-machines"],
-			field: "author",
-			search: "  MARA VENN ",
-		},
-		{
-			expectedIds: ["clear-decisions", "working-together"],
-			field: "category",
-			search: "business",
-		},
-		{ expectedIds: ["good-enough-forest"], field: "description", search: "wild places" },
-	])("should search products by $field", ({ expectedIds, search }) => {
-		const results = getProducts({ search });
+	const products = [
+		{ id: 1, title: "Keyboard", brand: "Acme", price: 79, thumbnail: "keyboard" },
+		{ id: 2, title: "Mouse", brand: "ACME", price: 29, thumbnail: "mouse" },
+		{ id: 3, title: "Lamp", brand: undefined, price: 45, thumbnail: "lamp" },
+	];
+
+	const get = (): Response => {
+		return Response.json({ products });
+	};
+
+	test("should search title and brand without case or surrounding whitespace", async () => {
+		const byBrand = await getProducts({ query: " acMe ", sort: "ascending" }, get);
+		const byTitle = await getProducts({ query: "lamp", sort: "default" }, get);
 
 		expect(
-			results.map(({ id }) => {
+			byBrand.map(({ id }) => {
 				return id;
 			}),
-		).toStrictEqual(expectedIds);
-	});
-
-	test("should filter by category and sort by ascending price", () => {
-		const results = getProducts({ category: "Technology", sort: "price-ascending" });
+		).toStrictEqual(["2", "1"]);
 
 		expect(
-			results.map(({ priceCents }) => {
-				return priceCents;
+			byTitle.map(({ id }) => {
+				return id;
 			}),
-		).toStrictEqual([2200, 2400]);
+		).toStrictEqual(["3"]);
 	});
 
-	test("should sort by descending price without changing the featured order", () => {
-		const featured = getProducts();
-		const results = getProducts({ sort: "price-descending" });
+	test("should retain source order by default and sort prices in either direction", async () => {
+		for (const [sort, expected] of [
+			["default", ["1", "2", "3"]],
+			["ascending", ["2", "3", "1"]],
+			["descending", ["1", "3", "2"]],
+		] as const) {
+			const matches = await getProducts({ query: "", sort }, get);
 
-		expect(results[0]?.priceCents).toBe(2950);
-		expect(getProducts()).toStrictEqual(featured);
+			expect(
+				matches.map(({ id }) => {
+					return id;
+				}),
+			).toStrictEqual(expected);
+		}
+	});
+
+	test("should return no products when nothing matches", async () => {
+		await expect(
+			getProducts({ query: "missing", sort: "default" }, get),
+		).resolves.toStrictEqual([]);
+	});
+
+	test("should describe an unavailable catalog", async () => {
+		await expect(
+			getProducts({}, () => {
+				throw new Error("HTTP 503");
+			}),
+		).rejects.toBeInstanceOf(ProductCatalogUnavailableError);
 	});
 });

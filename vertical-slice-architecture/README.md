@@ -8,7 +8,7 @@
 
 ## ✨ Overview
 
-The website implements the same example as [Clean Architecture](https://github.com/adbayb/clean-architecture): browse products from an in-memory catalog, search titles, authors, categories, and descriptions, filter categories, sort prices, and bookmark products. Open the bookmarks drawer to view or remove saved products. Bookmarks live in memory and disappear when the page is reloaded.
+The website implements the same example use cases as [Hexagonal Architecture](https://github.com/adbayb/hexagonal-architecture): browse products from [DummyJSON](https://dummyjson.com/), search titles and brands, sort prices, and bookmark products. Open the bookmarks drawer to view or remove saved products. Bookmarks live in memory and disappear when the page is reloaded.
 
 The workspace uses the [Stack single-project template](https://github.com/adbayb/stack/tree/main/stack/templates/single-project), React, the [design system](https://github.com/adbayb/design-system), Vite, Vitest, pnpm, and Turborepo.
 
@@ -61,7 +61,7 @@ flowchart TD
         subgraph GetProducts["get-products slice"]
             ProductsView["view"] --> ProductsQuery["query"]
         end
-        ProductsQuery --> Product["product slice: model and in-memory catalog"]
+        ProductsQuery --> Product["product slice: model"]
     end
     subgraph Bookmarks["bookmark module"]
         subgraph Toggle["toggle-bookmark slice"]
@@ -146,7 +146,7 @@ src/
         toggle-bookmark.test.ts
         index.ts
       get-bookmarks/                # feature slice (query)
-        get-bookmarks-view.tsx      # view: reading list and drawer state
+        get-bookmarks-view.tsx      # view: bookmarks drawer state
         get-bookmarks.ts            # handler: newest-first query on the saved items
         get-bookmarks.test.ts
         get-bookmarks-view.test.tsx
@@ -156,10 +156,10 @@ src/
     catalog/                        # module
       product/                      # entity slice
         product.ts                  # model
-        product-catalog.ts          # infrastructure: in-memory catalog
         index.ts
       get-products/                 # feature slice (query)
-        get-products-view.tsx       # view: search, category, sort, and products
+        get-products-view.tsx       # view: search, sort, loading, and products
+        get-products.ts             # handler: title/brand search and price sorting
         get-products.ts             # handler: filtering and sorting
         get-products.test.ts
         get-products-view.test.tsx
@@ -189,11 +189,11 @@ Folder names tell what each level is for:
 
 Use kebab-case for folders and file names unless tooling mandates another name. The verb also tells the type of a feature slice: `get` is a query and never changes state; any other verb, such as `toggle`, is a command.
 
-Every slice lives in a module, even when a module has a single use case, as `catalog` does. VSA requires neither modules nor entity slices. They are conventions shared with the neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture), so both repositories can be compared module by module. One name differs: the reading list is `get-bookmarks` here and `view-bookmarks` there, because this example uses `get` for every query. With these conventions, each slice has a predictable location, and adding a second use case does not move the first one. An entity slice must not become an entity-wide service that implements every use case.
+Every slice lives in a module, even when a module has a single use case, as `catalog` does. VSA requires neither modules nor entity slices. They are conventions shared with the neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture), so both repositories can be compared module by module. One name differs: the bookmarks drawer is `get-bookmarks` here and `view-bookmarks` there, because this example uses `get` for every query. With these conventions, each slice has a predictable location, and adding a second use case does not move the first one. An entity slice must not become an entity-wide service that implements every use case.
 
-The host creates the bookmark store and passes it to the bookmark views. It also passes a callback slot to the catalog and reading-list views so they can render the toggle button without importing its slice.
+The host creates the bookmark store and passes it to the bookmark views. It also passes a callback slot to the catalog and bookmarks views so they can render the toggle button without importing its slice.
 
-The catalog uses integer US cents for prices and preserves catalog order as the default "Featured" order. The bookmark module accepts any item with an `id` and `title`, not just products, and stores items in memory until the page reloads.
+The catalog gets its products from DummyJSON and preserves source order as the default price sort. The bookmark module accepts any item with an `id` and `title`, not just products, and stores items in memory until the page reloads.
 
 The two bookmark feature slices never import each other. They share the `Bookmark` model and the store through the `bookmark` entity slice, which documents that items are kept from oldest to newest. That order is a documented convention, not a guarantee of the store: the command appends, and the query reverses. `bookmark.test.ts` runs both together to protect it, and `main.test.tsx` checks the rendered result. Changing the entity slice affects both feature slices; changing a view or a handler affects only its own slice, except for the stored order that both handlers rely on.
 
@@ -211,11 +211,11 @@ The import lint is stricter than the article, which finds "rigid rules around de
 
 [Bogard organizes vertical slices around distinct requests](https://www.jimmybogard.com/vertical-slice-architecture/), grouping the concerns that change together. Here, each feature slice has a handler function for its use case, alongside its view and tests. The view handles interaction and rendering; the handler owns the operation's application logic.
 
-| Slice             | Handler          | Request                                                                               |
-| ----------------- | ---------------- | ------------------------------------------------------------------------------------- |
-| `get-products`    | `getProducts`    | Queries the in-memory catalog, filtering by search and category and sorting by price. |
-| `get-bookmarks`   | `getBookmarks`   | Queries the supplied bookmarks, returning them newest first without changing them.    |
-| `toggle-bookmark` | `toggleBookmark` | Commands the bookmark store to save or remove an item.                                |
+| Slice             | Handler          | Request                                                                            |
+| ----------------- | ---------------- | ---------------------------------------------------------------------------------- |
+| `get-products`    | `getProducts`    | Finds products from DummyJSON, searching title and brand and sorting by price.     |
+| `get-bookmarks`   | `getBookmarks`   | Queries the supplied bookmarks, returning them newest first without changing them. |
+| `toggle-bookmark` | `toggleBookmark` | Commands the bookmark store to save or remove an item.                             |
 
 This follows command-query separation (CQS): queries return data without changing state, while commands change state. Separating these operations alone does not require a message bus, a handler class, separate databases, or a full CQRS architecture.
 
