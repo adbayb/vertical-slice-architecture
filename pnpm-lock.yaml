@@ -216,9 +216,6 @@ importers:
       happy-dom:
         specifier: 21.0.4
         version: 21.0.4
-      quickbundle:
-        specifier: 3.2.4
-        version: 3.2.4(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -916,24 +913,6 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
-  '@rollup/plugin-url@8.1.0':
-    resolution: {integrity: sha512-cQic57Ri9eo3dsZzCcuG8VUMw/gZy0l+0+cqGMg6/70O/OWYfuU+JCwTFtevTzfSfVpEqLwt92/gBtB6iIvUlA==}
-    engines: {node: '>=14.0.0'}
-    peerDependencies:
-      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0||^5.0.0
-    peerDependenciesMeta:
-      rollup:
-        optional: true
-
-  '@rollup/pluginutils@5.6.1':
-    resolution: {integrity: sha512-UlITTvTz384lAedpWucinI8jncqZ8tTf4CqupMVwu5NAoLYkugx4qQuw6WhST2gYKjg5UKiklmg32imWF2bX8Q==}
-    engines: {node: '>=14.0.0'}
-    peerDependencies:
-      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0||^5.0.0
-    peerDependenciesMeta:
-      rollup:
-        optional: true
-
   '@simple-libs/child-process-utils@2.0.0':
     resolution: {integrity: sha512-dvNoRKLijXnD0XoJAz94pbNuB5GQgDr55UhpSPhffDkTT0Cmcqh9jSCOtwfT2d4H6MI9E7c4SgtMuJXZ6F3c6A==}
     engines: {node: '>=22'}
@@ -1235,36 +1214,6 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@yuku-toolchain/darwin-arm64@0.30.2':
-    resolution: {integrity: sha512-OiAT1wBr+OE73Z4Q95CysZUwMhKPxhdJ5HpdmsUSjtbttTxgjebQb7KJFp6o4Zw0tkSDXkKLjnu8PajmG5aUdg==}
-    cpu: [arm64]
-    os: [darwin]
-
-  '@yuku-toolchain/darwin-x64@0.30.2':
-    resolution: {integrity: sha512-9rYAZjbKd0gPAI8nlEme03kKRfj7FcyeZVSpiEhFFipJlYD1vXekeHXvctzhTpAw9Hxz5WshKZrW9e/cwTEmNA==}
-    cpu: [x64]
-    os: [darwin]
-
-  '@yuku-toolchain/linux-arm64@0.30.2':
-    resolution: {integrity: sha512-/IfXZZCM1Uu9+tjMpba1NUqYsOCXg+4C2L5P8ZurcXK5tsIfsVaHhK9dXStc89GFOHVzNjGuLG1so84kwdp7Mw==}
-    cpu: [arm64]
-    os: [linux]
-
-  '@yuku-toolchain/linux-x64@0.30.2':
-    resolution: {integrity: sha512-eBetIcKNwdauAAmTSX7NBvwip1xNHWRmtRUMZLJENYdtN/fTO9rjzcBj32gvgmRGN+H4U9CexafALqsIgLlznw==}
-    cpu: [x64]
-    os: [linux]
-
-  '@yuku-toolchain/win32-arm64@0.30.2':
-    resolution: {integrity: sha512-eGg+ziV9CeHBKuXjfyMQcS6lmvbPiLMXuJ3u6qzqdgMchPWrIlnVFb4N7AZF5LiFLyO651SgL4yrbJ+jXzR+NQ==}
-    cpu: [arm64]
-    os: [win32]
-
-  '@yuku-toolchain/win32-x64@0.30.2':
-    resolution: {integrity: sha512-VFgy7LafoNyz55BG+7CK0fHTaplhimu4my0GZOKmHFO6p/J0t4KXPwh2dxUKgKsobzrUTANxzGCzyXLYyXjw7A==}
-    cpu: [x64]
-    os: [win32]
-
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
     peerDependencies:
@@ -1480,9 +1429,6 @@ packages:
     resolution: {integrity: sha512-MMdARuVEQziNTeJD8DgMqmhwR11BRQ/cBP+pLtYdSTnf3MIO8fFeiINEbX36ZdNlfU/7A9f3gUw49B3oQsvwBA==}
     engines: {node: '>=4.0'}
 
-  estree-walker@2.0.2:
-    resolution: {integrity: sha512-Rfkk/Mp/DL7JVje3u18FxFujQlTNR2q6QfMSMB7AvCBx91NGj/ba3kCfza0f6dVDbw7YlRf/nDrn7pQrCCyQ/w==}
-
   estree-walker@3.0.3:
     resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
 
@@ -1549,10 +1495,6 @@ packages:
   get-east-asian-width@1.7.0:
     resolution: {integrity: sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q==}
     engines: {node: '>=18'}
-
-  get-tsconfig@5.0.0-beta.7:
-    resolution: {integrity: sha512-GJFyXMzBJ0PsoY25fwFlo/M8emO5n0w5U6GO3bCFD/5mwuxxOwptAacGM4seBPEe3A7pATofYDbdjB/xNtXTFw==}
-    engines: {node: '>=20.20.0'}
 
   glob-parent@6.0.2:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
@@ -1749,15 +1691,6 @@ packages:
   magic-string@1.5.2:
     resolution: {integrity: sha512-2qRBu+k3e4ZLm5+37y3SCuyZTKnb0wu+yl31AHzCOS18Ys4KU4KRhcVb07LEGwiU7biGuHR1Bc6bWlovOUByaA==}
 
-  make-dir@3.1.0:
-    resolution: {integrity: sha512-g3FeP20LNwhALb/6Cz6Dd4F2ngze0jz7tbzrD2wAV+o9FeNHe4rL+yK2md0J/fiSf1sa1ADhXqi5+oVwOM/eGw==}
-    engines: {node: '>=8'}
-
-  mime@3.0.0:
-    resolution: {integrity: sha512-jSCU7/VB1loIWBZe14aEYHU/+1UMEHoaO7qxCOVJOw9GgH72VAWppxNcjU+x9a2k3GSIBXNKxXQFqRvvZ7vr3A==}
-    engines: {node: '>=10.0.0'}
-    hasBin: true
-
   minimatch@11.0.23:
     resolution: {integrity: sha512-WHiydKyU5ZyO/Oyu3Cvgzx/P6Gxh8B7Gef9f+AprkOKVyFkCFuxPxvf1zCG1RUiQ1XkKINqazRCtpQSWgAm4Hw==}
     engines: {node: 20 || >=22}
@@ -1881,15 +1814,6 @@ packages:
     resolution: {integrity: sha512-LaDq8WI96p84Ep/TLtUevOKqrf5SNG1F/tGWIqNvWXpJVUoxED4BFYEs0aPxqDGTkHhp8flRhVzIEiO7F9GOPA==}
     engines: {node: '>=22'}
 
-  quickbundle@3.2.4:
-    resolution: {integrity: sha512-xJ1lH7LkVVoWncuzk02w9+ab9/7Nzfu3maJaFz3vU55opjN+u6DI724y4G8VuKY0YpcUhFZrtDgsa926KnlaNQ==}
-    hasBin: true
-    peerDependencies:
-      typescript: ^4.7.0 || ^5.0.0 || ^6.0.0 || ^7.0.0
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
   react-dom@19.3.1:
     resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
     peerDependencies:
@@ -1914,54 +1838,13 @@ packages:
     resolution: {integrity: sha512-qYg9KP24dD5qka9J47d0aVky0N+b4fTU89LN9iDnjB5waksiC49rvMB0PrUJQGoTmH50XPiqOvAjDfaijGxYZw==}
     engines: {node: '>=8'}
 
-  resolve-pkg-maps@1.0.0:
-    resolution: {integrity: sha512-seS2Tj26TBVOC2NIc2rOe2y2ZO7efxITtLZcGSOnHHNOQ7CkiUBfw0Iw2ck6xkIhPwLhKNLS8BO+hEpngQlqzw==}
-
-  rolldown-plugin-dts@0.31.3:
-    resolution: {integrity: sha512-LpBw1Svo9yx/MTzo5zeFpnmsFCpmMm+3Iq+/lYVoV83XTpEtjElcoSdmcAVuXRYP4UU6MynvISdmPw5Fl6gQSg==}
-    engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
-    peerDependencies:
-      '@volar/typescript': ~2.4.0
-      '@vue/language-core': ^3.2.0
-      rolldown: ^1.5.0
-      tsrs: ~7.1.0
-      typescript: ^5.0.0 || ^6.0.0 || ~7.0.0 || ~7.1.0
-      vue-tsc: ^3.2.0
-    peerDependenciesMeta:
-      '@volar/typescript':
-        optional: true
-      '@vue/language-core':
-        optional: true
-      tsrs:
-        optional: true
-      typescript:
-        optional: true
-      vue-tsc:
-        optional: true
-
   rolldown@1.6.0:
     resolution: {integrity: sha512-H0C5vEUKNnSf+RE2ZAx4VHMOX8taWVXwTaQTXVvluKxJyew/IBeyK+WzAIobk4CkV7RGkxb43SVnggpsk4O3MQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
-  rollup-plugin-node-externals@9.0.3:
-    resolution: {integrity: sha512-El0PkbfdCmusJV+CfSDMxkWoG47rA4o4Wt43kslHK/F79YtWH/jc3H/AEZSZj2e7DuDvn4qHwMzbxJOUuhsGlA==}
-    engines: {node: '>= 24'}
-    peerDependencies:
-      rollup: ^4.0.0
-      vite: '>=5.0.0'
-    peerDependenciesMeta:
-      rollup:
-        optional: true
-      vite:
-        optional: true
-
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
-
-  semver@6.3.2:
-    resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}
-    hasBin: true
 
   semver@7.8.6:
     resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
@@ -2193,15 +2076,6 @@ packages:
   yocto-queue@0.1.0:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
-
-  yuku@0.30.2:
-    resolution: {integrity: sha512-kKeUUOX5Y8a0Yl21BVoNQKn0peozBH9TNmu2Y/8JR6ZaHwB4oMwhGq2MPbyvXt/ikIs0cSJo6BB8UATceEKW6A==}
-    engines: {node: '>=16.4.0'}
-    peerDependencies:
-      '@yuku-toolchain/wasm': 0.30.2
-    peerDependenciesMeta:
-      '@yuku-toolchain/wasm':
-        optional: true
 
 snapshots:
 
@@ -2780,18 +2654,6 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@rollup/plugin-url@8.1.0':
-    dependencies:
-      '@rollup/pluginutils': 5.6.1
-      make-dir: 3.1.0
-      mime: 3.0.0
-
-  '@rollup/pluginutils@5.6.1':
-    dependencies:
-      '@types/estree': 1.0.11
-      estree-walker: 2.0.2
-      picomatch: 4.0.7
-
   '@simple-libs/child-process-utils@2.0.0':
     dependencies:
       '@simple-libs/stream-utils': 2.0.1
@@ -3010,24 +2872,6 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@yuku-toolchain/darwin-arm64@0.30.2':
-    optional: true
-
-  '@yuku-toolchain/darwin-x64@0.30.2':
-    optional: true
-
-  '@yuku-toolchain/linux-arm64@0.30.2':
-    optional: true
-
-  '@yuku-toolchain/linux-x64@0.30.2':
-    optional: true
-
-  '@yuku-toolchain/win32-arm64@0.30.2':
-    optional: true
-
-  '@yuku-toolchain/win32-x64@0.30.2':
-    optional: true
-
   acorn-jsx@5.3.2(acorn@8.19.2):
     dependencies:
       acorn: 8.19.2
@@ -3233,8 +3077,6 @@ snapshots:
 
   estraverse@5.3.0: {}
 
-  estree-walker@2.0.2: {}
-
   estree-walker@3.0.3:
     dependencies:
       '@types/estree': 1.0.11
@@ -3288,10 +3130,6 @@ snapshots:
   get-caller-file@2.0.5: {}
 
   get-east-asian-width@1.7.0: {}
-
-  get-tsconfig@5.0.0-beta.7:
-    dependencies:
-      resolve-pkg-maps: 1.0.0
 
   glob-parent@6.0.2:
     dependencies:
@@ -3448,12 +3286,6 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  make-dir@3.1.0:
-    dependencies:
-      semver: 6.3.2
-
-  mime@3.0.0: {}
-
   minimatch@11.0.23:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.11
@@ -3588,24 +3420,6 @@ snapshots:
     dependencies:
       hookified: 3.3.1
 
-  quickbundle@3.2.4(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
-    dependencies:
-      '@rollup/plugin-url': 8.1.0
-      rolldown: 1.6.0
-      rolldown-plugin-dts: 0.31.3(rolldown@1.6.0)(typescript@7.1.2)
-      rollup-plugin-node-externals: 9.0.3(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
-      termost: 2.0.0
-    optionalDependencies:
-      typescript: 7.1.2
-    transitivePeerDependencies:
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - rollup
-      - tsrs
-      - vite
-      - vue-tsc
-
   react-dom@19.3.1(react@19.3.1):
     dependencies:
       react: 19.3.1
@@ -3620,19 +3434,6 @@ snapshots:
   resolve-from@4.0.0: {}
 
   resolve-from@5.0.0: {}
-
-  resolve-pkg-maps@1.0.0: {}
-
-  rolldown-plugin-dts@0.31.3(rolldown@1.6.0)(typescript@7.1.2):
-    dependencies:
-      get-tsconfig: 5.0.0-beta.7
-      obug: 3.0.0
-      rolldown: 1.6.0
-      yuku: 0.30.2
-    optionalDependencies:
-      typescript: 7.1.2
-    transitivePeerDependencies:
-      - '@yuku-toolchain/wasm'
 
   rolldown@1.6.0:
     dependencies:
@@ -3656,13 +3457,7 @@ snapshots:
       '@rolldown/binding-win32-arm64-msvc': 1.6.0
       '@rolldown/binding-win32-x64-msvc': 1.6.0
 
-  rollup-plugin-node-externals@9.0.3(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
-    optionalDependencies:
-      vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
-
   scheduler@0.28.0: {}
-
-  semver@6.3.2: {}
 
   semver@7.8.6: {}
 
@@ -3831,12 +3626,3 @@ snapshots:
       yargs-parser: 22.0.1
 
   yocto-queue@0.1.0: {}
-
-  yuku@0.30.2:
-    optionalDependencies:
-      '@yuku-toolchain/darwin-arm64': 0.30.2
-      '@yuku-toolchain/darwin-x64': 0.30.2
-      '@yuku-toolchain/linux-arm64': 0.30.2
-      '@yuku-toolchain/linux-x64': 0.30.2
-      '@yuku-toolchain/win32-arm64': 0.30.2
-      '@yuku-toolchain/win32-x64': 0.30.2

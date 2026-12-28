@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test } from "vitest";
-import { createBookmarkStore } from "../../index";
+import { createBookmarkStore } from "../../modules/bookmark";
 import { Main } from "./main";
 
 describe(Main, () => {

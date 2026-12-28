@@ -1,6 +1,7 @@
 import { DesignSystemProvider, Page, PageHeader, Stack } from "@adbayb/design-system";
-import { GetBookmarksView, GetProductsView, ToggleBookmarkButton } from "../../index";
-import type { Bookmark, BookmarkStore } from "../../index";
+import { GetBookmarksView, ToggleBookmarkButton } from "../../modules/bookmark";
+import type { Bookmark, BookmarkStore } from "../../modules/bookmark";
+import { GetProductsView } from "../../modules/catalog";
 
 type MainProps = {
 	readonly bookmarkStore: BookmarkStore;

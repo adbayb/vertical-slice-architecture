@@ -64,6 +64,14 @@ export default {
 				),
 			];
 		}),
-		restrictImports([`${SOURCE}/hosts/**`], [...PARENT_IMPORTS, "!../../index"]),
+		restrictImports(
+			[`${SOURCE}/hosts/**`],
+			[
+				...PARENT_IMPORTS,
+				...Object.keys(ENTITY_SLICES).map((module) => {
+					return `!../../modules/${module}`;
+				}),
+			],
+		),
 	],
 };

@@ -9,9 +9,9 @@ Scaffolded with `@adbayb/stack`; workflow scripts delegate to the `stack` binary
 
 - `vertical-slice-architecture`: An architectural approach to build modular, maintainable, and feature-oriented systems..
 - Repository: `git@github.com:adbayb/vertical-slice-architecture.git` (`adbayb/vertical-slice-architecture`).
-- `vertical-slice-architecture/`: publishable package (`src/index.ts`; colocated `src/*.test.ts` via vitest; `exports` point to `dist/**`; built with quickbundle).
-- `vertical-slice-architecture/src/modules/<module>/`: business areas (singular noun) holding feature slices (verb phrase, such as `toggle-bookmark`) and entity slices (singular noun, such as `product`). Import a slice or a module only through its `index.ts`. Read the module `README.md` before changing a module, and update it when its slices, public surface, or rules change.
-- `vertical-slice-architecture/src/hosts/web/`: composition root for the runnable catalog showcase; it is not exported from the package.
+- `vertical-slice-architecture/`: private application package (colocated tests use vitest; the web host is built with Vite).
+- `vertical-slice-architecture/src/modules/<module>/`: business areas (singular noun) holding feature slices (verb phrase, such as `toggle-bookmark`) and entity slices (singular noun, such as `product`). Import a slice or a module only through its `index.ts`. Keep module slices, public surfaces, and rules documented in the root README.
+- `vertical-slice-architecture/src/hosts/web/`: composition root for the runnable catalog showcase.
 - Root configs: `oxfmt.config.ts` re-exports the `@adbayb/stack` preset; `oxlint.config.ts` extends it with the import boundaries between modules and slices (register new modules and entity slices in `ENTITY_SLICES`); `tsconfig.json` extends the shared preset; `turbo.json` is local. Extend, don't replace.
 - Workspace: `vertical-slice-architecture` (`pnpm-workspace.yaml`, `saveExact`). Add nested `AGENTS.md` for package-specific rules; nearest wins.
 
@@ -29,7 +29,7 @@ Scaffolded with `@adbayb/stack`; workflow scripts delegate to the `stack` binary
 
 Root scripts are thin wrappers; use them, not raw tools.
 
-- `pnpm build` -> `stack build`: cached turbo build to `dist/**` via quickbundle.
+- `pnpm build` -> `stack build`: cached turbo build of the web host to `dist/hosts/web/` via Vite.
 - `pnpm check` -> `stack check`: build + dependency/template/format/code checks; commit checks are separate (`--filter commit` or hook).
 - `pnpm fix` -> `stack fix`: cached build, then oxlint + oxfmt autofix.
 - `pnpm test` -> `stack test`: turbo tests, build first.

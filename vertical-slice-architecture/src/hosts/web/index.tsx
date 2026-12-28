@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBookmarkStore } from "../../index";
+import { createBookmarkStore } from "../../modules/bookmark";
 import { Main } from "./main";
 
 const root = document.querySelector("#root");

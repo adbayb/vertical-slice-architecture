@@ -12,7 +12,7 @@ The website implements the same example as [Clean Architecture](https://github.c
 
 The workspace uses the [Stack single-project template](https://github.com/adbayb/stack/tree/main/stack/templates/single-project), React, the [design system](https://github.com/adbayb/design-system), Vite, Vitest, pnpm, and Turborepo.
 
-The application is organized into `catalog` and `bookmark` modules. Each feature slice groups its view, handler, model dependencies, and tests. The React host is the composition root and imports the package entrypoint rather than feature internals.
+The application is organized into `catalog` and `bookmark` modules. Each feature slice groups its view, handler, model dependencies, and tests. The React host is the composition root and imports module entrypoints rather than feature internals.
 
 <br>
 
@@ -108,13 +108,11 @@ The application is a modular monolith: one package and one deployment, split int
 
 A module can choose its own internal design. A module with complex rules could adopt Clean Architecture layers while the others stay simple, as long as its `index.ts` keeps the same contract.
 
-Each module has a README with its purpose, public surface, and rules: [bookmark](https://github.com/adbayb/vertical-slice-architecture/blob/main/vertical-slice-architecture/src/modules/bookmark/README.md) and [catalog](https://github.com/adbayb/vertical-slice-architecture/blob/main/vertical-slice-architecture/src/modules/catalog/README.md).
-
 Modules stay folders here. Separate packages would add build and version work, which pays off only when modules need separate releases or stricter isolation than lint provides.
 
 These boundaries also help scope multi-agent work. Assign independent slices to agents with explicit paths and expected contracts. Colocating behavior, UI, and tests lets each agent focus on the relevant capability, potentially reducing context and making changes easier to review.
 
-Parallel work still needs coordination. Give shared entity slices, module and package entrypoints, host wiring, lint configuration, and the lockfile an integration owner. Use separate branches or worktrees for concurrent writers, run focused tests while working, and run workspace checks after integration. Folder boundaries do not prevent conflicting edits, and splitting dependent tasks can cost more coordination than it saves.
+Parallel work still needs coordination. Give shared entity slices, module entrypoints, host wiring, lint configuration, and the lockfile an integration owner. Use separate branches or worktrees for concurrent writers, run focused tests while working, and run workspace checks after integration. Folder boundaries do not prevent conflicting edits, and splitting dependent tasks can cost more coordination than it saves.
 
 ### Source layout
 
@@ -124,7 +122,6 @@ The source tree makes those boundaries visible:
 src/
   modules/
     bookmark/                       # module: one business area
-      README.md                     # purpose, public surface, and rules
       bookmark/                     # entity slice
         bookmark.ts                 # model
         bookmark-store.ts           # infrastructure: in-memory storage
@@ -142,9 +139,8 @@ src/
         get-bookmarks-view.test.tsx
         index.ts
       bookmark.test.ts              # scenario across both feature slices
-      index.ts                      # module surface used by the package entrypoint
+      index.ts                      # module surface used by the host
     catalog/                        # module
-      README.md
       product/                      # entity slice
         product.ts                  # model
         product-catalog.ts          # infrastructure: in-memory catalog
@@ -163,9 +159,8 @@ src/
       index.tsx                   # browser entry point: creates the store
       index.html
       styles.css
-  index.ts                        # minimal package entrypoint
 vite.config.ts                    # serves src/hosts/web and builds it to dist/hosts/web
-tsconfig.host.json                # type-checks the host and Vite config
+tsconfig.json                     # type-checks source and Vite config
 vitest.config.ts                  # keeps slice tests rooted at the package
 ```
 
@@ -188,11 +183,13 @@ Every slice lives in a module, even when a module has a single use case, as `cat
 - `get-bookmarks` owns the newest-first query and the reading-list view, including whether its drawer is open.
 - `host` creates the bookmark store and passes it to the bookmark views. It also passes a callback slot to the catalog and reading-list views so they can render the toggle button without importing its slice.
 
+The catalog uses integer US cents for prices and preserves catalog order as the default "Featured" order. The bookmark module accepts any item with an `id` and `title`, not just products, and stores items in memory until the page reloads.
+
 The two bookmark feature slices never import each other. They share the `Bookmark` model and the store through the `bookmark` entity slice, which documents that items are kept from oldest to newest. That order is a documented convention, not a guarantee of the store: the command appends, and the query reverses. `bookmark.test.ts` runs both together to protect it, and `main.test.tsx` checks the rendered result. Changing the entity slice affects both feature slices; changing a view or a handler affects only its own slice, except for the stored order that both handlers rely on.
 
-`oxlint.config.ts` enforces these boundaries. A feature slice can only import the entity slice of its own module, through its `index.ts`. An entity slice cannot import other slices, modules never import each other, and the host can only import the package entrypoint. When you add a module or an entity slice, register it in `ENTITY_SLICES` there; until then, lint rejects imports of that entity slice. The rules assume flat slices: before adding subfolders inside a slice, such as Clean Architecture layers, extend them to allow imports within that slice.
+`oxlint.config.ts` enforces these boundaries. A feature slice can only import the entity slice of its own module, through its `index.ts`. An entity slice cannot import other slices, modules never import each other, and the host can only import module entrypoints. When you add a module or an entity slice, register it in `ENTITY_SLICES` there; until then, lint rejects imports of that entity slice. The rules assume flat slices: before adding subfolders inside a slice, such as Clean Architecture layers, extend them to allow imports within that slice.
 
-The public `src/index.ts` re-exports only what the host consumes: `GetProductsView`, `GetBookmarksView`, `ToggleBookmarkButton`, `createBookmarkStore`, and the `Bookmark` and `BookmarkStore` types. Tests for handlers import them directly.
+The `catalog` entrypoint exposes `GetProductsView`, which accepts an `actionSlot` for each product. The `bookmark` entrypoint exposes `ToggleBookmarkButton`, `GetBookmarksView`, `createBookmarkStore`, and the `Bookmark` and `BookmarkStore` types. `GetBookmarksView` also accepts an `actionSlot`; the host creates one store and passes it to both bookmark views. Tests for handlers import them directly.
 
 This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example chooses not to use them, and shares a small model and store within a module instead.
 
@@ -236,9 +233,9 @@ The key distinction is that VSA is primarily a way to organize application code 
 To add a use case:
 
 1. Create a feature slice named with a verb phrase in its module, with its view, handler, tests, and `index.ts`.
-2. Export the view from the module `index.ts` and from `src/index.ts`.
+2. Export the view from the module `index.ts`.
 3. Compose the view in `src/hosts/web/main.tsx`.
-4. Update the module README.
+4. Update this README when the module's slices, public surface, or rules change.
 
 Existing slices should not change. If they do, check whether the new behavior belongs to one of them, or whether a rule must move to the entity slice.
 
