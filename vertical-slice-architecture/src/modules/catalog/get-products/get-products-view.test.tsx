@@ -1,5 +1,5 @@
-import { DesignSystemProvider } from "@adbayb/design-system";
 // @vitest-environment happy-dom
+import { DesignSystemProvider } from "@adbayb/design-system";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { GetProductsView } from "./get-products-view";

@@ -1,13 +1,13 @@
 # AGENTS.md
 
-This repo is `vertical-slice-architecture`: An architectural approach to build modular, maintainable, and feature-oriented systems..
+This repo is `vertical-slice-architecture`: An architectural approach to build modular, maintainable, and feature-oriented systems.
 Scaffolded with `@adbayb/stack`; workflow scripts delegate to the `stack` binary.
 
 > Extend any section below as rules emerge.
 
 ## Project overview
 
-- `vertical-slice-architecture`: An architectural approach to build modular, maintainable, and feature-oriented systems..
+- `vertical-slice-architecture`: An architectural approach to build modular, maintainable, and feature-oriented systems.
 - Repository: `git@github.com:adbayb/vertical-slice-architecture.git` (`adbayb/vertical-slice-architecture`).
 - `vertical-slice-architecture/`: private application package (colocated tests use vitest; the web host is built with Vite).
 - `vertical-slice-architecture/src/modules/<module>/`: business areas (singular noun) holding feature slices (verb phrase, such as `toggle-bookmark`) and entity slices (singular noun, such as `product`). Import a slice or a module only through its `index.ts`. Keep module slices, public surfaces, and rules documented in the root README.
@@ -44,7 +44,7 @@ Focused: `pnpm check --filter <code|formatting> [files...]` (files only apply to
 
 - Use Vitest with its `expect` assertions and `vi` mocking APIs.
 - Run `pnpm check` and `pnpm test` before finishing; fix regressions, report pre-existing failures.
-- Test design and baseline handling: `software-design` reference `testing-refactoring.md`.
+- Test design and baseline handling: `software-design` skill.
 
 ## Code style guidelines
 
@@ -57,7 +57,7 @@ Design/style defaults: the `software-design` skill (SKILL.md + references). Load
 ## Security considerations
 
 - Never commit secrets; use env vars, keep `.env*` ignored, and never log/print them.
-- Code-level security rules: `software-design` reference `security.md`.
+- Code-level security rules: `software-design` skill.
 - Pin devDependencies exactly (`saveExact`, `workspace:*` locally); use caret for `dependencies` and `peerDependencies` (`workspace:^` for local deps); peer ranges stay explicit. `stack check` enforces; review Renovate.
 
 ## PR instructions
