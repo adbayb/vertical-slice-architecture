@@ -255,7 +255,7 @@ Each slice can pick the pattern that matches what is hard in it:
 | Volume, or a chain of transformations      | [Pipeline](https://www.enterpriseintegrationpatterns.com/patterns/messaging/PipesAndFilters.html): small steps over a stream                                  | A file import                               |
 | View state                                 | [Model-View-ViewModel](https://learn.microsoft.com/en-us/dotnet/architecture/maui/mvvm): view state and transitions, tested without rendering                 | A multi-step form with undo                 |
 
-Only Transaction Script is implemented here; the other rows are options for harder slices. When rules must also run without real I/O, or several drivers call them, move to a [hexagon](https://alistair.cockburn.us/hexagonal-architecture/). When a rule-heavy module also needs an output layer or one recipe for many contributors, consider [Clean Architecture](https://github.com/adbayb/clean-architecture). Either change stays inside the slice or module, behind the same `index.ts`.
+Only Transaction Script is implemented here; the other rows are options for harder slices. When rules must also run without real I/O, or several drivers call them, move to a [hexagon](https://github.com/adbayb/hexagonal-architecture). When a rule-heavy module also needs an output layer or one recipe for many contributors, consider [Clean Architecture](https://github.com/adbayb/clean-architecture). Either change stays inside the slice or module, behind the same `index.ts`.
 
 #### Class-based and functional approaches
 
@@ -296,7 +296,7 @@ Run `pnpm test` and `pnpm check` after integrating changes. Vitest keeps tests r
 - [Vertical Slice Architecture by Jimmy Bogard](https://www.jimmybogard.com/vertical-slice-architecture/)
 - [Contoso University by Jimmy Bogard](https://github.com/jbogard/ContosoUniversityDotNetCore-Pages): a Vertical Slice Architecture implementation by the author of the article
 - [Clean Architecture example](https://github.com/adbayb/clean-architecture)
-- [Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/)
+- [Hexagonal Architecture example](https://github.com/adbayb/hexagonal-architecture)
 - [Stack single-project template](https://github.com/adbayb/stack/tree/main/stack/templates/single-project): workspace bootstrap and tooling
 - [Design system](https://github.com/adbayb/design-system): shared React components
 
