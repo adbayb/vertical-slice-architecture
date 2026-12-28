@@ -8,7 +8,7 @@
 
 ## ✨ Overview
 
-The website implements the same example as [Clean Architecture](https://github.com/adbayb/clean-architecture): browse products from an in-memory catalog, search titles and brands, filter categories, sort prices, and bookmark products. Open the bookmarks drawer to view or remove saved products. Bookmarks live in memory and disappear when the page is reloaded.
+The website implements the same example as [Clean Architecture](https://github.com/adbayb/clean-architecture): browse products from an in-memory catalog, search titles, authors, categories, and descriptions, filter categories, sort prices, and bookmark products. Open the bookmarks drawer to view or remove saved products. Bookmarks live in memory and disappear when the page is reloaded.
 
 The workspace uses the [Stack single-project template](https://github.com/adbayb/stack/tree/main/stack/templates/single-project), React, the [design system](https://github.com/adbayb/design-system), Vite, Vitest, pnpm, and Turborepo.
 
@@ -32,11 +32,10 @@ Use Node.js and pnpm versions matching the root `package.json` `devEngines`.
     pnpm watch
     ```
 
-    The workspace starts the host from `src/hosts/web/`. To build and preview the production website:
+    The workspace starts the host from `src/hosts/web/`. To build the production website:
 
     ```bash
     pnpm build
-    pnpm start
     ```
 
 3. Run the complete checks:
@@ -279,12 +278,12 @@ Run `pnpm test` and `pnpm check` after integrating changes. Vitest keeps tests r
 
 Keep behavior and tests next to the slice they cover. Run `pnpm fix` to format and lint the workspace, then `pnpm test` and `pnpm check` before submitting changes. Use Conventional Commits and add a changeset for non-internal changes.
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for repository guidance.
+See [CONTRIBUTING.md](https://github.com/adbayb/vertical-slice-architecture/blob/main/CONTRIBUTING.md) for repository guidance.
 
 <br>
 
 ## 📖 License
 
-[MIT](./LICENSE "License MIT")
+[MIT](https://github.com/adbayb/vertical-slice-architecture/blob/main/LICENSE "License MIT")
 
 <br>
