@@ -106,15 +106,15 @@ The application is a modular monolith: one package and one deployment, split int
 | Shares through | The host, which composes modules                    | The entity slice of its module      |
 | Suits          | A team, over time                                   | One task, for a person or an agent  |
 
-These boundaries also help scope multi-agent work. Assign independent slices to agents with explicit paths and expected contracts. Colocating behavior, UI, and tests lets each agent focus on the relevant capability, potentially reducing context and making changes easier to review.
-
-Parallel work still needs coordination. Give shared entity slices, module and package entrypoints, host wiring, lint configuration, and the lockfile an integration owner. Use separate branches or worktrees for concurrent writers, run focused tests while working, and run workspace checks after integration. Folder boundaries do not prevent conflicting edits, and splitting dependent tasks can cost more coordination than it saves.
-
 A module can choose its own internal design. A module with complex rules could adopt Clean Architecture layers while the others stay simple, as long as its `index.ts` keeps the same contract.
 
 Each module has a README with its purpose, public surface, and rules: [bookmark](https://github.com/adbayb/vertical-slice-architecture/blob/main/vertical-slice-architecture/src/modules/bookmark/README.md) and [catalog](https://github.com/adbayb/vertical-slice-architecture/blob/main/vertical-slice-architecture/src/modules/catalog/README.md).
 
 Modules stay folders here. Separate packages would add build and version work, which pays off only when modules need separate releases or stricter isolation than lint provides.
+
+These boundaries also help scope multi-agent work. Assign independent slices to agents with explicit paths and expected contracts. Colocating behavior, UI, and tests lets each agent focus on the relevant capability, potentially reducing context and making changes easier to review.
+
+Parallel work still needs coordination. Give shared entity slices, module and package entrypoints, host wiring, lint configuration, and the lockfile an integration owner. Use separate branches or worktrees for concurrent writers, run focused tests while working, and run workspace checks after integration. Folder boundaries do not prevent conflicting edits, and splitting dependent tasks can cost more coordination than it saves.
 
 ### Source layout
 
@@ -198,28 +198,6 @@ This follows [Jimmy Bogard's description of Vertical Slice Architecture](https:/
 
 The import lint is stricter than the article, which finds "rigid rules around dependency management" rarely useful. It is a choice of this example, not a VSA rule: it keeps the scope of a team or an agent explicit. Relax it when a rule costs more than it protects.
 
-### Development and testing strategy
-
-Tests are colocated with the code they exercise. Handler tests call functions directly, view tests render components, module tests run slices together, and the host test covers the rendered application.
-
-Run a focused slice or module suite while working:
-
-```bash
-pnpm --filter vertical-slice-architecture exec vitest run src/modules/bookmark
-pnpm --filter vertical-slice-architecture exec vitest run src/modules/catalog
-```
-
-Run `pnpm test` and `pnpm check` after integrating changes. Vitest keeps tests rooted at the package, and `oxlint.config.ts` checks module and slice import boundaries.
-
-### Add a use case
-
-1. Create a feature slice named with a verb phrase in its module, with its view, handler, tests, and `index.ts`.
-2. Export the view from the module `index.ts` and from `src/index.ts`.
-3. Compose the view in `src/hosts/web/main.tsx`.
-4. Update the module README.
-
-Existing slices should not change. If they do, check whether the new behavior belongs to one of them, or whether a rule must move to the entity slice.
-
 ### Patterns and implementation choices
 
 The handlers use small, procedure-oriented functions similar to [Transaction Script](https://martinfowler.com/eaaCatalog/transactionScript.html). Each operation keeps its logic close to the use case, with the in-memory store as thin persistence.
@@ -228,7 +206,7 @@ The composition root creates the bookmark store and wires views. React function 
 
 VSA does not require every slice to use Transaction Script or the same internal design. Start with the simplest implementation, then extract helpers or a domain model when rules grow or recur. Repository, service, event-bus, and dependency-injection layers add indirection when this showcase has no replaceable I/O or complex invariant to protect.
 
-### Class-based and functional approaches
+#### Class-based and functional approaches
 
 VSA decides how to organize capabilities. It does not prescribe classes or functions. This example is functional because its current behavior is small:
 
@@ -252,6 +230,28 @@ These styles answer different questions and can be combined:
 | Self-contained Systems (SCS) | Which independently operated system owns its UI, logic, and data?                             | A request slice is not automatically an SCS. This showcase is one application. Splitting catalog or bookmarks into separate SCSs would require separate ownership of data and behavior plus stable API or messaging contracts. |
 
 The key distinction is that VSA is primarily a way to organize application code by capability. It does not require each feature to have identical layers, does not force a service/repository structure, and does not imply a microservice or deployment boundary. For this application's simple slices, the vertical folder is the sufficient boundary; more complex slices can use Clean or Hexagonal structure locally.
+
+### Development and testing strategy
+
+To add a use case:
+
+1. Create a feature slice named with a verb phrase in its module, with its view, handler, tests, and `index.ts`.
+2. Export the view from the module `index.ts` and from `src/index.ts`.
+3. Compose the view in `src/hosts/web/main.tsx`.
+4. Update the module README.
+
+Existing slices should not change. If they do, check whether the new behavior belongs to one of them, or whether a rule must move to the entity slice.
+
+Tests are colocated with the code they exercise. Handler tests call functions directly, view tests render components, module tests run slices together, and the host test covers the rendered application.
+
+Run a focused slice or module suite while working:
+
+```bash
+pnpm --filter vertical-slice-architecture exec vitest run src/modules/bookmark
+pnpm --filter vertical-slice-architecture exec vitest run src/modules/catalog
+```
+
+Run `pnpm test` and `pnpm check` after integrating changes. Vitest keeps tests rooted at the package, and `oxlint.config.ts` checks module and slice import boundaries.
 
 ## 📚 Resources
 
