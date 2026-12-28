@@ -90,11 +90,11 @@ These styles answer different questions and can be combined:
 | Style                        | Main organizing question                                                                      | Relationship to this example                                                                                                                                                                                                   |
 | ---------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Layered architecture         | Which technical role owns this code, such as controllers, services, or repositories?          | VSA groups by capability instead of creating application-wide horizontal folders. A slice can still have layers when its complexity justifies them.                                                                            |
-| Clean Architecture           | Which way may source dependencies point across entities, use cases, adapters, and frameworks? | Clean Architecture is a dependency and layer strategy. It can be applied inside a VSA slice, but this small example does not need its full set of layers.                                                                      |
+| Clean Architecture           | Which way may source dependencies point across entities, use cases, adapters, and frameworks? | Clean Architecture is a dependency and layer strategy. It can be applied inside each slice of a rule-heavy module, but this small example does not need its full set of layers.                                                |
 | Hexagonal Architecture       | Which ports isolate the business rules from drivers and driven technologies?                  | A slice can use ports and adapters when it needs swappable I/O or isolated business logic. This example has no external I/O to put behind ports.                                                                               |
 | Self-contained Systems (SCS) | Which independently operated system owns its UI, logic, and data?                             | A request slice is not automatically an SCS. This showcase is one application. Splitting catalog or bookmarks into separate SCSs would require separate ownership of data and behavior plus stable API or messaging contracts. |
 
-The key distinction is that VSA is primarily a way to organize application code by capability. It does not require each feature to have identical layers, does not force a service/repository structure, and does not imply a microservice or deployment boundary. For this application's simple slices, the vertical folder is the sufficient boundary; more complex slices can use Clean or Hexagonal structure locally.
+The key distinction is that VSA is primarily a way to organize application code by capability. It does not require each feature to have identical layers, does not force a service/repository structure, and does not imply a microservice or deployment boundary. For this application's simple slices, the vertical folder is the sufficient boundary; a slice with rules to isolate can hold a hexagon, and a rule-heavy module can apply Clean layers to its slices.
 
 ### Design principles
 
@@ -126,6 +126,22 @@ Modules stay folders here. Separate packages would add build and version work, w
 These boundaries also help scope multi-agent work. Assign independent slices to agents with explicit paths and expected contracts. Colocating behavior, UI, and tests lets each agent focus on the relevant capability, potentially reducing context and making changes easier to review.
 
 Parallel work still needs coordination. Give shared entity slices, module entrypoints, host wiring, lint configuration, and the lockfile an integration owner. Use separate branches or worktrees for concurrent writers, run focused tests while working, and run workspace checks after integration. Folder boundaries do not prevent conflicting edits, and splitting dependent tasks can cost more coordination than it saves.
+
+#### Single-module applications
+
+With only one identified module, omit the `modules/` level: a folder with a single child adds nesting without separating anything. Capabilities belong to the same module when they share a language, data, and an owner, and usually change together. A second module that is only planned does not count.
+
+Flattening removes the module level and its `index.ts`, not the slices:
+
+```text
+src/
+  get-products/                   # feature slice
+  product/                        # entity slice, once two feature slices share it
+  hosts/
+    web/                          # imports the index.ts of each slice
+```
+
+Adapt `oxlint.config.ts`, whose patterns locate slices under `modules/<module>/`: remove that segment and let the host import the slices. A pattern that matches nothing stops applying silently, so check that a forbidden import still fails. When a second module is identified, move the slices into `modules/<module>/` and add its `index.ts`.
 
 ### Source layout
 
@@ -189,7 +205,7 @@ Folder names tell what each level is for:
 
 Use kebab-case for folders and file names unless tooling mandates another name. The verb also tells the type of a feature slice: `get` is a query and never changes state; any other verb, such as `toggle`, is a command.
 
-Every slice lives in a module, even when a module has a single use case, as `catalog` does. VSA requires neither modules nor entity slices. They are conventions shared with the neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture), so both repositories can be compared module by module. One name differs: the reading list is `get-bookmarks` here and `view-bookmarks` there, because this example uses `get` for every query. With these conventions, each slice has a predictable location, and adding a second use case does not move the first one. An entity slice must not become an entity-wide service that implements every use case.
+Because this application has two modules, every slice lives in one, even when a module has a single use case, as `catalog` does. VSA requires neither modules nor entity slices. They are conventions shared with the neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture), so both repositories can be compared module by module. One name differs: the reading list is `get-bookmarks` here and `view-bookmarks` there, because this example uses `get` for every query. With these conventions, each slice has a predictable location, and adding a second use case does not move the first one. An entity slice must not become an entity-wide service that implements every use case.
 
 The host creates the bookmark store and passes it to the bookmark views. It also passes a callback slot to the catalog and reading-list views so they can render the toggle button without importing its slice.
 
@@ -197,7 +213,7 @@ The catalog uses integer US cents for prices and preserves catalog order as the 
 
 The two bookmark feature slices never import each other. They share the `Bookmark` model and the store through the `bookmark` entity slice, which documents that items are kept from oldest to newest. That order is a documented convention, not a guarantee of the store: the command appends, and the query reverses. `bookmark.test.ts` runs both together to protect it, and `main.test.tsx` checks the rendered result. Changing the entity slice affects both feature slices; changing a view or a handler affects only its own slice, except for the stored order that both handlers rely on.
 
-`oxlint.config.ts` enforces these boundaries. A feature slice can only import the entity slice of its own module, through its `index.ts`. An entity slice cannot import other slices, modules never import each other, and the host can only import module entrypoints. When you add a module or an entity slice, register it in `ENTITY_SLICES` there; until then, lint rejects imports of that entity slice. The rules assume flat slices: before adding subfolders inside a slice, such as Clean Architecture layers, extend them to allow imports within that slice.
+`oxlint.config.ts` enforces these boundaries. A feature slice can only import the entity slice of its own module, through its `index.ts`. An entity slice cannot import other slices, modules never import each other, and the host can only import module entrypoints. When you add a module or an entity slice, register it in `ENTITY_SLICES` there; until then, lint rejects imports of that entity slice. The rules assume flat slices: before adding subfolders inside a slice, such as a hexagon or Clean Architecture layers, extend them to allow imports within that slice.
 
 The `catalog` entrypoint exposes `GetProductsView`, which accepts an `actionSlot` for each product. The `bookmark` entrypoint exposes `ToggleBookmarkButton`, `GetBookmarksView`, `createBookmarkStore`, and the `Bookmark` and `BookmarkStore` types. `GetBookmarksView` also accepts an `actionSlot`; the host creates one store and passes it to both bookmark views. Tests for handlers import them directly.
 
@@ -228,6 +244,18 @@ The handlers use small procedures similar to [Transaction Script](https://martin
 The composition root creates the bookmark store and wires views. React function components use callback slots to compose actions without importing another slice. The observable store refreshes views through `useSyncExternalStore`.
 
 VSA does not require every slice to use Transaction Script or the same internal design. Start with the simplest implementation, then extract helpers or a domain model when rules grow or recur. Repository, service, event-bus, and dependency-injection layers add indirection when this showcase has no replaceable I/O or complex invariant to protect.
+
+Each slice can pick the pattern that matches what is hard in it:
+
+| What is hard                               | Pattern                                                                                                                                                       | Example                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Nothing, or the order of the steps         | [Transaction Script](https://martinfowler.com/eaaCatalog/transactionScript.html): one procedure per request                                                   | The three feature slices of this repository |
+| One decision with many cases               | [Functional core](https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell): a pure function decides, the handler does the I/O | A refund amount                             |
+| Rules that several operations must respect | [Domain Model](https://martinfowler.com/eaaCatalog/domainModel.html): the entity slice owns the rules                                                         | An order lifecycle                          |
+| Volume, or a chain of transformations      | [Pipeline](https://www.enterpriseintegrationpatterns.com/patterns/messaging/PipesAndFilters.html): small steps over a stream                                  | A file import                               |
+| View state                                 | [Model-View-ViewModel](https://learn.microsoft.com/en-us/dotnet/architecture/maui/mvvm): view state and transitions, tested without rendering                 | A multi-step form with undo                 |
+
+Only Transaction Script is implemented here; the other rows are options for harder slices. When rules must also run without real I/O, or several drivers call them, move to a [hexagon](https://alistair.cockburn.us/hexagonal-architecture/). When a rule-heavy module also needs an output layer or one recipe for many contributors, consider [Clean Architecture](https://github.com/adbayb/clean-architecture). Either change stays inside the slice or module, behind the same `index.ts`.
 
 #### Class-based and functional approaches
 
@@ -268,7 +296,7 @@ Run `pnpm test` and `pnpm check` after integrating changes. Vitest keeps tests r
 - [Vertical Slice Architecture by Jimmy Bogard](https://www.jimmybogard.com/vertical-slice-architecture/)
 - [Contoso University by Jimmy Bogard](https://github.com/jbogard/ContosoUniversityDotNetCore-Pages): a Vertical Slice Architecture implementation by the author of the article
 - [Clean Architecture example](https://github.com/adbayb/clean-architecture)
-- [Hexagonal Architecture example](https://github.com/adbayb/hexagonal-architecture)
+- [Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/)
 - [Stack single-project template](https://github.com/adbayb/stack/tree/main/stack/templates/single-project): workspace bootstrap and tooling
 - [Design system](https://github.com/adbayb/design-system): shared React components
 
