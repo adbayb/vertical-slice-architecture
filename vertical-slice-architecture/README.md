@@ -84,9 +84,23 @@ The trade-offs are that cross-cutting changes can span several slices and that a
 
 The simple showcase does not need external I/O, durable persistence, replaceable infrastructure, or complex domain invariants. Repository, service, event-bus, and dependency-injection layers would add indirection without protecting a real boundary. A complex slice can introduce those concerns locally without reorganizing the rest of the application.
 
+#### Comparison with other architecture styles
+
+These styles answer different questions and can be combined:
+
+| Style                        | Main organizing question                                                                      | Relationship to this example                                                                                                                                                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Layered architecture         | Which technical role owns this code, such as controllers, services, or repositories?          | VSA groups by capability instead of creating application-wide horizontal folders. A slice can still have layers when its complexity justifies them.                                                                            |
+| Clean Architecture           | Which way may source dependencies point across entities, use cases, adapters, and frameworks? | Clean Architecture is a dependency and layer strategy. It can be applied inside a VSA slice, but this small example does not need its full set of layers.                                                                      |
+| Hexagonal Architecture       | Which ports isolate the business rules from drivers and driven technologies?                  | A slice can use ports and adapters when it needs swappable I/O or isolated business logic. This example has no external I/O to put behind ports.                                                                               |
+| Self-contained Systems (SCS) | Which independently operated system owns its UI, logic, and data?                             | A request slice is not automatically an SCS. This showcase is one application. Splitting catalog or bookmarks into separate SCSs would require separate ownership of data and behavior plus stable API or messaging contracts. |
+
+The key distinction is that VSA is primarily a way to organize application code by capability. It does not require each feature to have identical layers, does not force a service/repository structure, and does not imply a microservice or deployment boundary. For this application's simple slices, the vertical folder is the sufficient boundary; more complex slices can use Clean or Hexagonal structure locally.
+
 ### Design principles
 
 - Keep application behavior together with the use case that changes it.
+- Give each request a handler in its own feature slice.
 - Maximize cohesion within a slice and minimize coupling between slices.
 - Organize by capability rather than by technical role.
 - Keep modules independent and compose them only at the host.
@@ -178,10 +192,7 @@ Use kebab-case for folders and file names unless tooling mandates another name. 
 
 Every slice lives in a module, even when a module has a single use case, as `catalog` does. VSA requires neither modules nor entity slices. They are conventions shared with the neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture), so both repositories can be compared module by module. One name differs: the reading list is `get-bookmarks` here and `view-bookmarks` there, because this example uses `get` for every query. With these conventions, each slice has a predictable location, and adding a second use case does not move the first one. An entity slice must not become an entity-wide service that implements every use case.
 
-- `get-products` owns the search, category filtering, price sorting, and product view. It reads the catalog from the `product` slice.
-- `toggle-bookmark` owns the button, the command that saves or removes an item, and the `isBookmarked` rule that both use.
-- `get-bookmarks` owns the newest-first query and the reading-list view, including whether its drawer is open.
-- `host` creates the bookmark store and passes it to the bookmark views. It also passes a callback slot to the catalog and reading-list views so they can render the toggle button without importing its slice.
+The host creates the bookmark store and passes it to the bookmark views. It also passes a callback slot to the catalog and reading-list views so they can render the toggle button without importing its slice.
 
 The catalog uses integer US cents for prices and preserves catalog order as the default "Featured" order. The bookmark module accepts any item with an `id` and `title`, not just products, and stores items in memory until the page reloads.
 
@@ -197,7 +208,23 @@ The import lint is stricter than the article, which finds "rigid rules around de
 
 ### Patterns and implementation choices
 
-The handlers use small, procedure-oriented functions similar to [Transaction Script](https://martinfowler.com/eaaCatalog/transactionScript.html). Each operation keeps its logic close to the use case, with the in-memory store as thin persistence.
+#### Request handlers and command-query separation
+
+[Bogard organizes vertical slices around distinct requests](https://www.jimmybogard.com/vertical-slice-architecture/), grouping the concerns that change together. Here, each feature slice has a handler function for its use case, alongside its view and tests. The view handles interaction and rendering; the handler owns the operation's application logic.
+
+| Slice             | Handler          | Request                                                                               |
+| ----------------- | ---------------- | ------------------------------------------------------------------------------------- |
+| `get-products`    | `getProducts`    | Queries the in-memory catalog, filtering by search and category and sorting by price. |
+| `get-bookmarks`   | `getBookmarks`   | Queries the supplied bookmarks, returning them newest first without changing them.    |
+| `toggle-bookmark` | `toggleBookmark` | Commands the bookmark store to save or remove an item.                                |
+
+This follows command-query separation (CQS): queries return data without changing state, while commands change state. Separating these operations alone does not require a message bus, a handler class, separate databases, or a full CQRS architecture.
+
+The toggle slice also owns `isBookmarked`, used by its handler and button. The bookmarks view owns its drawer state.
+
+The handlers use small procedures similar to [Transaction Script](https://martinfowler.com/eaaCatalog/transactionScript.html): `getProducts` reads the catalog, `getBookmarks` receives its input, and `toggleBookmark` works directly with the supplied store. Tests call each handler directly; the module and host tests cover interactions across slices.
+
+#### Composition and internal design
 
 The composition root creates the bookmark store and wires views. React function components use callback slots to compose actions without importing another slice. The observable store refreshes views through `useSyncExternalStore`.
 
@@ -214,19 +241,6 @@ VSA decides how to organize capabilities. It does not prescribe classes or funct
 Classes would be reasonable inside a slice if it acquired stateful collaborators, lifecycle management, rich invariants that need encapsulation, or multiple interchangeable implementations behind a contract. Constructor injection can make those dependencies explicit. A class does not, by itself, make a slice more independent or more testable, and adding one around a simple data transformation would add ceremony without an invariant to protect.
 
 The neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture) chooses classes for different reasons: its entities, interactors, controllers, presenters, and gateways model explicit roles, constructor-owned dependencies, and domain invariants. Its README also demonstrates functional factories and compares the trade-offs. Those choices are appropriate to that example and are not requirements of VSA. The two approaches can be combined: organize by slice, then choose classes or functions inside each slice based on the behavior being modeled.
-
-### How VSA differs from other architecture styles?
-
-These styles answer different questions and can be combined:
-
-| Style                        | Main organizing question                                                                      | Relationship to this example                                                                                                                                                                                                   |
-| ---------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Layered architecture         | Which technical role owns this code, such as controllers, services, or repositories?          | VSA groups by capability instead of creating application-wide horizontal folders. A slice can still have layers when its complexity justifies them.                                                                            |
-| Clean Architecture           | Which way may source dependencies point across entities, use cases, adapters, and frameworks? | Clean Architecture is a dependency and layer strategy. It can be applied inside a VSA slice, but this small example does not need its full set of layers.                                                                      |
-| Hexagonal Architecture       | Which ports isolate the business rules from drivers and driven technologies?                  | A slice can use ports and adapters when it needs swappable I/O or isolated business logic. This example has no external I/O to put behind ports.                                                                               |
-| Self-contained Systems (SCS) | Which independently operated system owns its UI, logic, and data?                             | A request slice is not automatically an SCS. This showcase is one application. Splitting catalog or bookmarks into separate SCSs would require separate ownership of data and behavior plus stable API or messaging contracts. |
-
-The key distinction is that VSA is primarily a way to organize application code by capability. It does not require each feature to have identical layers, does not force a service/repository structure, and does not imply a microservice or deployment boundary. For this application's simple slices, the vertical folder is the sufficient boundary; more complex slices can use Clean or Hexagonal structure locally.
 
 ### Development and testing strategy
 
