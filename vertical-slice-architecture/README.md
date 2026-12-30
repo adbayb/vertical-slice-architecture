@@ -102,8 +102,6 @@ flowchart TD
     end
 ```
 
-<a id="modules-slices-and-components"></a>
-
 #### Scopes
 
 | Scope     | Groups                        | Main question                             | Dependency rule in this example                                                                                       | Example                     |
@@ -131,8 +129,6 @@ The bookmark button calls `toggleBookmark` with the shared store. The store noti
 - Share models and storage through explicit entity slices, not through cross-module imports.
 - Refactor when complexity or repeated rules justify a new abstraction.
 - Test behavior at the slice level and integrate public contracts at the module and host levels.
-
-<a id="modularity-and-vertical-slice-architecture"></a>
 
 ### Modules
 
@@ -273,8 +269,6 @@ These components have different responsibilities, but they are not mandatory arc
 | Host      | Creates the store and composes module views.                | `hosts/web/`                    |
 
 A slice's `index.ts` is its public surface; the module's `index.ts` exposes what the host needs. These entry points are boundaries, not layers that every request must cross.
-
-<a id="patterns-and-implementation-choices"></a>
 
 ### Implementation choices
 
