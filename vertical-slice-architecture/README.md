@@ -137,6 +137,17 @@ Place such code under `vertical-slice-architecture/src/shared/<slice>/`, alongsi
 
 This is guidance for a future need, not a directory or exception implemented here. Before adding one, update the import rules and verify that allowed shared imports pass while cross-module and cross-feature imports still fail.
 
+#### Interaction patterns
+
+| Need                                      | Pattern                                                                                                 | Trade-off                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Share state within a module               | Feature slices use their module's entity slice, as the bookmark features use the bookmark store.        | Changes to the entity slice can affect every consumer.             |
+| Place one feature's UI inside another     | The host supplies a consumer-owned slot, as it does for bookmark actions in catalog and bookmark views. | The host must wire and test each composition.                      |
+| Pass data between modules                 | The host can map public contracts into each module's vocabulary.                                        | Keep mapping simple and business rules in their owning modules.    |
+| Share a generic primitive between modules | A small shared entry point can serve real consumers, after the boundary rules are adapted.              | Changes require coordination; this example does not implement one. |
+
+These are choices for this example, not universal VSA requirements. A direct dependency on a stable public contract can be simpler when the benefit outweighs coupling, but it would require relaxing this repository's current rules. Events can support independent reactions when eventual consistency is acceptable; they also need explicit delivery, duplicate-handling, and ordering decisions. Do not introduce a bus solely to avoid an import.
+
 #### Single-module applications
 
 With only one identified module, omit the `modules/` level: a folder with a single child adds nesting without separating anything. Capabilities belong to the same module when they share a language, data, and an owner, and usually change together. A second module that is only planned does not count.
@@ -230,17 +241,6 @@ The `catalog` entrypoint exposes `GetProductsView`, which accepts an `actionSlot
 This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example chooses not to use them, and shares a small model and store within a module instead.
 
 The import lint is stricter than the article, which finds "rigid rules around dependency management" rarely useful. It is a choice of this example, not a VSA rule: it keeps the scope of a team or an agent explicit. Relax it when a rule costs more than it protects.
-
-#### Interaction patterns
-
-| Need                                      | Pattern                                                                                                 | Trade-off                                                          |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Share state within a module               | Feature slices use their module's entity slice, as the bookmark features use the bookmark store.        | Changes to the entity slice can affect every consumer.             |
-| Place one feature's UI inside another     | The host supplies a consumer-owned slot, as it does for bookmark actions in catalog and bookmark views. | The host must wire and test each composition.                      |
-| Pass data between modules                 | The host can map public contracts into each module's vocabulary.                                        | Keep mapping simple and business rules in their owning modules.    |
-| Share a generic primitive between modules | A small shared entry point can serve real consumers, after the boundary rules are adapted.              | Changes require coordination; this example does not implement one. |
-
-These are choices for this example, not universal VSA requirements. A direct dependency on a stable public contract can be simpler when the benefit outweighs coupling, but it would require relaxing this repository's current rules. Events can support independent reactions when eventual consistency is acceptable; they also need explicit delivery, duplicate-handling, and ordering decisions. Do not introduce a bus solely to avoid an import.
 
 ### Patterns and implementation choices
 
