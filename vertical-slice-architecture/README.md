@@ -127,6 +127,14 @@ These boundaries also help scope multi-agent work. Assign independent slices to 
 
 Parallel work still needs coordination. Give shared entity slices, module entrypoints, host wiring, lint configuration, and the lockfile an integration owner. Use separate branches or worktrees for concurrent writers, run focused tests while working, and run workspace checks after integration. Folder boundaries do not prevent conflicting edits, and splitting dependent tasks can cost more coordination than it saves.
 
+#### Shared code
+
+This example has no cross-module shared directory. Keep code in its owning slice or module until multiple consumers need the same behavior; some duplication is cheaper than coordinating a premature abstraction. Within a module, feature slices can share a model or store through an entity slice.
+
+If several modules need the same stable, domain-independent primitive, such as a small pure formatting or validation function with identical semantics, a narrowly scoped shared entry point can be an alternative to duplication. Low update frequency reduces coordination but does not remove coupling: agree on ownership and test the consumers when its contract changes. Avoid a catch-all utility module, shared mutable state, and business models whose meaning differs between modules. An intentionally shared domain model is a separate shared-kernel decision that requires coordination between its owners.
+
+This is guidance for a future need, not a directory or exception implemented here. Before adding one, update the import rules and verify that allowed shared imports pass while cross-module and cross-feature imports still fail.
+
 #### Single-module applications
 
 With only one identified module, omit the `modules/` level: a folder with a single child adds nesting without separating anything. Capabilities belong to the same module when they share a language, data, and an owner, and usually change together. A second module that is only planned does not count.
@@ -220,6 +228,17 @@ The `catalog` entrypoint exposes `GetProductsView`, which accepts an `actionSlot
 This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example chooses not to use them, and shares a small model and store within a module instead.
 
 The import lint is stricter than the article, which finds "rigid rules around dependency management" rarely useful. It is a choice of this example, not a VSA rule: it keeps the scope of a team or an agent explicit. Relax it when a rule costs more than it protects.
+
+#### Interaction patterns
+
+| Need                                      | Pattern                                                                                                 | Trade-off                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Share state within a module               | Feature slices use their module's entity slice, as the bookmark features use the bookmark store.        | Changes to the entity slice can affect every consumer.             |
+| Place one feature's UI inside another     | The host supplies a consumer-owned slot, as it does for bookmark actions in catalog and bookmark views. | The host must wire and test each composition.                      |
+| Pass data between modules                 | The host can map public contracts into each module's vocabulary.                                        | Keep mapping simple and business rules in their owning modules.    |
+| Share a generic primitive between modules | A small shared entry point can serve real consumers, after the boundary rules are adapted.              | Changes require coordination; this example does not implement one. |
+
+These are choices for this example, not universal VSA requirements. A direct dependency on a stable public contract can be simpler when the benefit outweighs coupling, but it would require relaxing this repository's current rules. Events can support independent reactions when eventual consistency is acceptable; they also need explicit delivery, duplicate-handling, and ordering decisions. Do not introduce a bus solely to avoid an import.
 
 ### Patterns and implementation choices
 
