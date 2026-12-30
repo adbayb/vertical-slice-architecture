@@ -108,16 +108,11 @@ The key distinction is that VSA is primarily a way to organize application code 
 - Refactor when complexity or repeated rules justify a new abstraction.
 - Test behavior at the slice level and integrate public contracts at the module and host levels.
 
-### Modularity and Vertical Slice Architecture
+<a id="modularity-and-vertical-slice-architecture"></a>
 
-The application is a modular monolith: one package and one deployment, split into modules by business area. A module owns its data, vocabulary, and public `index.ts`; a slice owns one use case or entity.
+### Modules
 
-|                | Module                                              | Slice                               |
-| -------------- | --------------------------------------------------- | ----------------------------------- |
-| Question       | Which part of the business is this?                 | What does the application do there? |
-| Owns           | Its data, its vocabulary, and its public `index.ts` | One use case, or one entity         |
-| Shares through | The host, which composes modules                    | The entity slice of its module      |
-| Suits          | A team, over time                                   | One task, for a person or an agent  |
+The application is a modular monolith: one package and one deployment, split into modules by business area. A module owns its data, vocabulary, and public `index.ts`; a slice owns one use case or entity. Module folders use singular nouns, such as `catalog/` and `bookmark/`. The host composes the modules through their public entry points.
 
 A module can choose its own internal design. A module with complex rules could adopt Clean Architecture layers while the others stay simple, as long as its `index.ts` keeps the same contract.
 
@@ -202,7 +197,6 @@ src/
       get-products/                 # feature slice (query)
         get-products-view.tsx       # view: search, sort, loading, and products
         get-products.ts             # handler: title/brand search and price sorting
-        get-products.ts             # handler: filtering and sorting
         get-products.test.ts
         get-products-view.test.tsx
         index.ts
@@ -219,15 +213,14 @@ tsconfig.json                     # type-checks source and Vite config
 vitest.config.ts                  # keeps slice tests rooted at the package
 ```
 
-### Components and naming conventions
+### Slices
 
-Folder names tell what each level is for:
+Each module contains feature slices and entity slices. Their names distinguish a request from the model and storage shared within the module:
 
-| Element       | Naming convention                | Examples                                              | Contains                                                          |
-| ------------- | -------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
-| Module        | Singular noun: the business area | `bookmark/`, `catalog/`                               | The slices of this area.                                          |
-| Feature slice | Verb phrase: the use case        | `toggle-bookmark/`, `get-bookmarks/`, `get-products/` | The view and handler of one use case, with their tests.           |
-| Entity slice  | Singular noun: the entity        | `bookmark/`, `product/`                               | The model, storage, and shared rules that the feature slices use. |
+| Element       | Naming convention         | Examples                                              | Contains                                                          |
+| ------------- | ------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| Feature slice | Verb phrase: the use case | `toggle-bookmark/`, `get-bookmarks/`, `get-products/` | The view and handler of one use case, with their tests.           |
+| Entity slice  | Singular noun: the entity | `bookmark/`, `product/`                               | The model, storage, and shared rules that the feature slices use. |
 
 Use kebab-case for folders and file names unless tooling mandates another name. The verb also tells the type of a feature slice: `get` is a query and never changes state; any other verb, such as `toggle`, is a command.
 
@@ -243,9 +236,33 @@ The two bookmark feature slices never import each other. They share the `Bookmar
 
 The `catalog` entrypoint exposes `GetProductsView`, which accepts an `actionSlot` for each product. The `bookmark` entrypoint exposes `ToggleBookmarkButton`, `GetBookmarksView`, `createBookmarkStore`, and the `Bookmark` and `BookmarkStore` types. `GetBookmarksView` also accepts an `actionSlot`; the host creates one store and passes it to both bookmark views. Tests for handlers import them directly.
 
-This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example chooses not to use them, and shares a small model and store within a module instead.
+This follows [Jimmy Bogard's description of Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/): maximize cohesion within a slice, minimize coupling between slices, and choose the simplest implementation that fits each capability. VSA does not require a universal ban on cross-slice imports. This example forbids feature-to-feature imports and shares a small model and store through an entity slice instead.
 
 The import lint is stricter than the article, which finds "rigid rules around dependency management" rarely useful. It is a choice of this example, not a VSA rule: it keeps the scope of a team or an agent explicit. Relax it when a rule costs more than it protects.
+
+### Components and naming conventions
+
+These components have different responsibilities, but they are not mandatory architecture layers:
+
+| Component | Responsibility                                              | Example                         |
+| --------- | ----------------------------------------------------------- | ------------------------------- |
+| View      | Renders and handles user interaction.                       | `GetProductsView`               |
+| Handler   | Performs a request and receives its dependencies as needed. | `getProducts`, `toggleBookmark` |
+| Model     | Describes the data used by a module's feature slices.       | `Product`, `Bookmark`           |
+| Store     | Owns bookmark state and notifies subscribers.               | `createBookmarkStore`           |
+| Host      | Creates the store and composes module views.                | `hosts/web/`                    |
+
+A slice's `index.ts` is its public surface; the module's `index.ts` exposes what the host needs. These entry points are boundaries, not layers that every request must cross.
+
+### Modules, slices, and components
+
+| Scope     | Groups                        | Main question                             | Dependency rule in this example                                                                                       | Example                     |
+| --------- | ----------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Module    | Slices of one business area   | Which part of the business is this?       | Modules do not import each other; the host composes their entry points.                                               | `catalog`, `bookmark`       |
+| Slice     | One request or entity         | What capability or shared entity is this? | Feature slices use their module's entity slice, not sibling feature slices; entity slices do not import other slices. | `get-products`, `bookmark`  |
+| Component | A role within a slice or host | How is that capability implemented?       | Components collaborate inside their owning slice; imports across slices use the allowed entry points.                 | View, handler, model, store |
+
+The scopes serve different purposes: modules group business areas, slices keep a change near its use case, and components implement the behavior. Unlike the [Clean Architecture example](https://github.com/adbayb/clean-architecture), these components do not have a prescribed inward layer order. Unlike the [Hexagonal Architecture example](https://github.com/adbayb/hexagonal-architecture), a slice here need not define ports and adapters; `getProducts` calls the supplied fetch implementation directly.
 
 ### Patterns and implementation choices
 
@@ -287,7 +304,7 @@ Only Transaction Script is implemented here; the other rows are options for hard
 
 VSA decides how to organize capabilities. It does not prescribe classes or functions. This example is functional because its current behavior is small:
 
-- Handlers receive the data or store they need as arguments, or read the constant catalog. They keep no state between calls.
+- Handlers receive the data or store they need as arguments, or fetch the catalog. They keep no state between calls.
 - The bookmark store is the only stateful part. A factory function keeps its state private, and each test creates its own store.
 - React components and hooks already use a function-oriented model. The views own their local drawer or filter state.
 
