@@ -157,11 +157,11 @@ With only one identified module, omit the `modules/` level: a folder with a sing
 Flattening removes the module level and its `index.ts`, not the slices:
 
 ```text
-src/
+src/                              # application source
   get-products/                   # feature slice
   product/                        # entity slice, once two feature slices share it
   shared/                         # optional shared primitives
-  hosts/
+  hosts/                          # application entry points and composition
     web/                          # imports the index.ts of each slice
 ```
 
