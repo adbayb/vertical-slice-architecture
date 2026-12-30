@@ -160,6 +160,7 @@ Flattening removes the module level and its `index.ts`, not the slices:
 src/
   get-products/                   # feature slice
   product/                        # entity slice, once two feature slices share it
+  shared/                         # optional shared primitives
   hosts/
     web/                          # imports the index.ts of each slice
 ```
