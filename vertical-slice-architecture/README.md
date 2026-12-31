@@ -112,35 +112,9 @@ flowchart TD
 
 The levels serve different purposes: modules group business areas, slices keep a change near its use case, and components implement the behavior. Unlike the [Clean Architecture example](https://github.com/adbayb/clean-architecture), these components do not have a prescribed inward layer order. Unlike the [Hexagonal Architecture example](https://github.com/adbayb/hexagonal-architecture), a slice here need not define ports and adapters; `getProducts` calls the supplied fetch implementation directly.
 
-#### Runtime flows
+#### Folder structure
 
-The catalog view calls `getProducts`, which fetches, filters, and sorts products before the view renders them. Search or sort changes run the query again.
-
-The bookmark button calls `toggleBookmark` with the shared store. The store notifies subscribed views, and the bookmarks view queries the updated items. The host supplies the store and composes the views without cross-feature or cross-module imports.
-
-#### Design principles
-
-- Keep application behavior together with the use case that changes it.
-- Give each request a handler in its own feature slice.
-- Maximize cohesion within a slice and minimize coupling between slices.
-- Organize by capability rather than by technical role.
-- Keep modules independent and compose them only at the host.
-- Choose the simplest implementation that satisfies the use case.
-- Share models and storage through explicit entity slices, not through cross-module imports.
-- Refactor when complexity or repeated rules justify a new abstraction.
-- Test behavior at the slice level and integrate public contracts at the module and host levels.
-
-### Modules
-
-The application is a modular monolith: one package and one deployment, split into modules by business area. A module owns its data, vocabulary, and public `index.ts`; a slice owns one use case or entity. Module folders use singular nouns, such as `catalog/` and `bookmark/`. The host composes the modules through their public entry points.
-
-A module can choose its own internal design. A module with complex rules could adopt Clean Architecture layers while the others stay simple, as long as its `index.ts` keeps the same contract.
-
-Modules stay folders here. Separate packages would add build and version work, which pays off only when modules need separate releases or stricter isolation than lint provides.
-
-#### Source layout
-
-The source tree makes those boundaries visible:
+The folders mirror the levels above, making those boundaries visible:
 
 ```text
 src/
@@ -186,6 +160,34 @@ vite.config.ts                    # serves src/hosts/web and builds it to dist/h
 tsconfig.json                     # type-checks source and Vite config
 vitest.config.ts                  # keeps slice tests rooted at the package
 ```
+
+#### Runtime flows
+
+The catalog view calls `getProducts`, which fetches, filters, and sorts products before the view renders them. Search or sort changes run the query again.
+
+The bookmark button calls `toggleBookmark` with the shared store. The store notifies subscribed views, and the bookmarks view queries the updated items. The host supplies the store and composes the views without cross-feature or cross-module imports.
+
+#### Design principles
+
+- Keep application behavior together with the use case that changes it.
+- Give each request a handler in its own feature slice.
+- Maximize cohesion within a slice and minimize coupling between slices.
+- Organize by capability rather than by technical role.
+- Keep modules independent and compose them only at the host.
+- Choose the simplest implementation that satisfies the use case.
+- Share models and storage through explicit entity slices, not through cross-module imports.
+- Refactor when complexity or repeated rules justify a new abstraction.
+- Test behavior at the slice level and integrate public contracts at the module and host levels.
+
+### Modules
+
+The application is a modular monolith: one package and one deployment, split into modules by business area. A module owns its data, vocabulary, and public `index.ts`; a slice owns one use case or entity. Module folders use singular nouns, such as `catalog/` and `bookmark/`. The host composes the modules through their public entry points.
+
+A module can choose its own internal design. A module with complex rules could adopt Clean Architecture layers while the others stay simple, as long as its `index.ts` keeps the same contract.
+
+Modules stay folders here. Separate packages would add build and version work, which pays off only when modules need separate releases or stricter isolation than lint provides.
+
+The [folder structure](#folder-structure) above shows every module, slice, and host folder.
 
 #### Shared code
 
