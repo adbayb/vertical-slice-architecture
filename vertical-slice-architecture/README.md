@@ -355,6 +355,98 @@ VSA decides how to organize capabilities. It does not prescribe classes or funct
 - The bookmark store is the only stateful part. A factory function keeps its state private, and each test creates its own store.
 - React components and hooks already use a function-oriented model. The views own their local drawer or filter state.
 
+##### Models
+
+Models are readonly data shared within a module:
+
+```ts
+export type Product = Readonly<{
+	id: string;
+	title: string;
+	brand: string | undefined;
+	price: number;
+	thumbnail: string;
+}>;
+```
+
+##### Handlers
+
+The handler receives its input and fetch implementation as arguments and keeps no state between calls:
+
+```ts
+export const getProducts = async (
+	input: GetProductsInput = {},
+	get: CatalogGet = globalThis.fetch,
+): Promise<readonly Product[]> => {
+	const response = await get(PRODUCTS_URL, {
+		signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+	});
+	// Validate and map the response, filter by query, then sort by price.
+};
+```
+
+##### Stores
+
+The store factory keeps bookmark state in a closure private to the created store:
+
+```ts
+export const createBookmarkStore = (): BookmarkStore => {
+	const listeners = new Set<() => void>();
+	let current: readonly Bookmark[] = [];
+
+	return {
+		get() {
+			return current;
+		},
+		set(bookmarks) {
+			current = bookmarks;
+
+			for (const listener of listeners) {
+				listener();
+			}
+		},
+		subscribe(listener) {
+			listeners.add(listener);
+
+			return () => {
+				listeners.delete(listener);
+			};
+		},
+	};
+};
+```
+
+##### Views
+
+The view owns its filter state and calls the handler whenever it changes:
+
+```tsx
+export const GetProductsView = (props: GetProductsViewProps) => {
+	const [query, setQuery] = useState("");
+	const [sort, setSort] = useState<ProductSort>("default");
+
+	useEffect(() => {
+		void (async () => {
+			setItems(await getProducts({ query, sort }));
+		})();
+	}, [query, sort]);
+
+	// Render the filters and products from items.
+};
+```
+
+##### Hosts
+
+The host creates the store once and passes it to the composition root:
+
+```tsx
+createRoot(root).render(
+	<StrictMode>
+		<Main bookmarkStore={createBookmarkStore()} />
+	</StrictMode>,
+);
+```
+
 Classes would be reasonable inside a slice if it acquired stateful collaborators, lifecycle management, rich invariants that need encapsulation, or multiple interchangeable implementations behind a contract. Constructor injection can make those dependencies explicit. A class does not, by itself, make a slice more independent or more testable, and adding one around a simple data transformation would add ceremony without an invariant to protect.
 
 The neighboring [Clean Architecture example](https://github.com/adbayb/clean-architecture) chooses classes for different reasons: its entities, interactors, controllers, presenters, and gateways model explicit roles, constructor-owned dependencies, and domain invariants. Its README also demonstrates functional factories and compares the trade-offs. Those choices are appropriate to that example and are not requirements of VSA. The two approaches can be combined: organize by slice, then choose classes or functions inside each slice based on the behavior being modeled.
