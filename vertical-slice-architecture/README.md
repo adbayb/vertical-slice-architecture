@@ -161,7 +161,9 @@ tsconfig.json                     # type-checks source and Vite config
 vitest.config.ts                  # keeps slice tests rooted at the package
 ```
 
-#### Runtime flows
+#### How the levels interact at runtime
+
+To illustrate how the levels interact at runtime, this walkthrough follows one module — catalog — through one request: loading products.
 
 The catalog view calls `getProducts`, which fetches, filters, and sorts products before the view renders them. Search or sort changes run the query again.
 
