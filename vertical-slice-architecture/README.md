@@ -286,6 +286,19 @@ These components have different responsibilities, but they are not mandatory arc
 
 A slice's `index.ts` is its public surface; the module's `index.ts` exposes what the host needs. These entry points are boundaries, not layers that every request must cross.
 
+#### Naming conventions
+
+Component files are named after their slice, in kebab-case; components and types are PascalCase, handlers are camelCase verbs, and the store factory is `create<Entity>Store`:
+
+| Component | File                                            | Example                                   |
+| --------- | ----------------------------------------------- | ----------------------------------------- |
+| View      | `<feature>-view.tsx`, `<feature>-button.tsx`    | `GetProductsView`, `ToggleBookmarkButton` |
+| Handler   | `<feature>.ts`                                  | `getProducts`, `toggleBookmark`           |
+| Model     | `<entity>.ts` in the entity slice               | `Product`, `Bookmark`                     |
+| Store     | `<entity>-store.ts` in the entity slice         | `createBookmarkStore`                     |
+| Host      | `hosts/web/index.tsx`, `hosts/web/main.tsx`     | `Main`                                    |
+| Test      | Colocated `<name>.test.ts` or `<name>.test.tsx` | `get-products.test.ts`                    |
+
 ### Implementation choices
 
 #### Development strategy
