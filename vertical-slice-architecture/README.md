@@ -220,11 +220,15 @@ Flattening removes the module level and its `index.ts`, not the slices:
 
 ```text
 src/                              # application source
-  get-products/                   # feature slice
+  get-products/                   # feature slice (query)
+    get-products-view.tsx         # view
+    get-products.ts               # handler
+    index.ts                      # slice public surface
   product/                        # entity slice, once two feature slices share it
+    product.ts                    # model
+    index.ts
   shared/                         # optional shared primitives
-  hosts/                          # application entry points and composition
-    web/                          # imports the index.ts of each slice
+  hosts/web/                      # imports each slice's index.ts
 ```
 
 Adapt `oxlint.config.ts`, whose patterns locate slices under `modules/<module>/`: remove that segment and let the host import the slices. A pattern that matches nothing stops applying silently, so check that a forbidden import still fails. When a second module is identified, move the slices into `modules/<module>/` and add its `index.ts`.
