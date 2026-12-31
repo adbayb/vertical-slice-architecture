@@ -214,7 +214,7 @@ These are choices for this example, not universal VSA requirements. A direct dep
 
 With only one identified module, omit the `modules/` level: a folder with a single child adds nesting without separating anything. Capabilities belong to the same module when they share a language, data, and an owner, and usually change together. A second module that is only planned does not count.
 
-`src/shared/` is optional in a single-module application. Keep business models and state used by feature slices in an entity slice, and keep helpers local until multiple consumers need the same stable, domain-independent primitive. If such a need arises, the shared slice layout described above also applies here.
+`src/shared/` is optional in a single-module application (see [Shared code](#shared-code) above); if added, adapt the flat-layout import rules to allow its entry points and verify allowed shared imports and forbidden cross-feature imports.
 
 Flattening removes the module level and its `index.ts`, not the slices:
 
@@ -228,8 +228,6 @@ src/                              # application source
 ```
 
 Adapt `oxlint.config.ts`, whose patterns locate slices under `modules/<module>/`: remove that segment and let the host import the slices. A pattern that matches nothing stops applying silently, so check that a forbidden import still fails. When a second module is identified, move the slices into `modules/<module>/` and add its `index.ts`.
-
-If adding `src/shared/`, also adapt the flat-layout import rules to allow its entry points and verify both allowed shared imports and forbidden cross-feature imports.
 
 ### Slices
 
@@ -276,12 +274,7 @@ A slice's `index.ts` is its public surface; the module's `index.ts` exposes what
 
 #### Development and testing strategy
 
-To add a use case:
-
-1. Create a feature slice named with a verb phrase in its module, with its view, handler, tests, and `index.ts`.
-2. Export the view from the module `index.ts`.
-3. Compose the view in `src/hosts/web/main.tsx`.
-4. Update this README when the module's slices, public surface, or rules change.
+To add a use case, follow the [CONTRIBUTING.md recipe](https://github.com/adbayb/vertical-slice-architecture/blob/main/CONTRIBUTING.md#how-to-add-a-use-case).
 
 Existing slices should not change. If they do, check whether the new behavior belongs to one of them, or whether a rule must move to the entity slice.
 
