@@ -165,8 +165,6 @@ vitest.config.ts                  # keeps slice tests rooted at the package
 
 The catalog view calls `getProducts`, which fetches, filters, and sorts products before the view renders them. Search or sort changes run the query again.
 
-The bookmark button calls `toggleBookmark` with the shared store. The store notifies subscribed views, and the bookmarks view queries the updated items. The host supplies the store and composes the views without cross-feature or cross-module imports.
-
 #### Design principles
 
 - Keep application behavior together with the use case that changes it.
