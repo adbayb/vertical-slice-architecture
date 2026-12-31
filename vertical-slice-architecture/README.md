@@ -163,9 +163,21 @@ vitest.config.ts                  # keeps slice tests rooted at the package
 
 #### How the levels interact at runtime
 
-To illustrate how the levels interact at runtime, this walkthrough follows one module, catalog, through one request: loading products.
+To illustrate how the levels interact at runtime, the diagram below follows one module, catalog, through one request: loading products.
 
-The catalog view calls `getProducts`, which fetches, filters, and sorts products before the view renders them. Search or sort changes run the query again.
+The catalog view calls `getProducts`, which fetches, filters, and sorts products before the view renders them. Search or sort changes run the query again. When the catalog view loads:
+
+```mermaid
+sequenceDiagram
+    participant View as Catalog view<br/>(view)
+    participant Handler as getProducts<br/>(handler)
+    participant API as DummyJSON API
+
+    View->>Handler: getProducts({query, sort})
+    Handler->>API: GET /products/
+    API-->>Handler: products or error
+    Handler-->>View: matching products
+```
 
 #### Design principles
 
