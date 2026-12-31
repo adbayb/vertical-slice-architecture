@@ -276,11 +276,19 @@ A slice's `index.ts` is its public surface; the module's `index.ts` exposes what
 
 ### Implementation choices
 
-#### Development and testing strategy
+#### Development strategy
 
 To add a use case, follow the [CONTRIBUTING.md recipe](https://github.com/adbayb/vertical-slice-architecture/blob/main/CONTRIBUTING.md#how-to-add-a-use-case).
 
 Existing slices should not change. If they do, check whether the new behavior belongs to one of them, or whether a rule must move to the entity slice.
+
+##### Parallel work
+
+These boundaries also help scope multi-agent work. Assign independent slices to agents with explicit paths and expected contracts. Colocating behavior, UI, and tests lets each agent focus on the relevant capability, potentially reducing context and making changes easier to review.
+
+Parallel work still needs coordination. Give shared entity slices, module entrypoints, host wiring, lint configuration, and the lockfile an integration owner. Use separate branches or worktrees for concurrent writers, run focused tests while working, and run workspace checks after integration. Folder boundaries do not prevent conflicting edits, and splitting dependent tasks can cost more coordination than it saves.
+
+#### Testing strategy
 
 Tests are colocated with the code they exercise. Handler tests call functions directly, view tests render components, module tests run slices together, and the host test covers the rendered application.
 
@@ -292,12 +300,6 @@ pnpm --filter vertical-slice-architecture exec vitest run src/modules/catalog
 ```
 
 Run `pnpm test` and `pnpm check` after integrating changes. Vitest keeps tests rooted at the package, and `oxlint.config.ts` checks module and slice import boundaries.
-
-##### Parallel work
-
-These boundaries also help scope multi-agent work. Assign independent slices to agents with explicit paths and expected contracts. Colocating behavior, UI, and tests lets each agent focus on the relevant capability, potentially reducing context and making changes easier to review.
-
-Parallel work still needs coordination. Give shared entity slices, module entrypoints, host wiring, lint configuration, and the lockfile an integration owner. Use separate branches or worktrees for concurrent writers, run focused tests while working, and run workspace checks after integration. Folder boundaries do not prevent conflicting edits, and splitting dependent tasks can cost more coordination than it saves.
 
 #### Request handlers and command-query separation
 
