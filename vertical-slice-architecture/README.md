@@ -272,7 +272,7 @@ This follows [Jimmy Bogard's description of Vertical Slice Architecture](https:/
 
 The import lint is stricter than the article, which finds "rigid rules around dependency management" rarely useful. It is a choice of this example, not a VSA rule: it keeps the scope of a team or an agent explicit. Relax it when a rule costs more than it protects.
 
-### Components and naming conventions
+### Components
 
 These components have different responsibilities, but they are not mandatory architecture layers:
 
