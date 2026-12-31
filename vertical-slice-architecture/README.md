@@ -288,7 +288,7 @@ A slice's `index.ts` is its public surface; the module's `index.ts` exposes what
 
 #### Naming conventions
 
-Component files are named after their slice, in kebab-case; components and types are PascalCase, handlers are camelCase verbs, and the store factory is `create<Entity>Store`:
+Paths below are relative to the slice directory, except the host. Component files are named after their slice, in kebab-case; components and types are PascalCase, handlers are camelCase verbs, and the store factory is `create<Entity>Store`:
 
 | Component | File                                            | Example                                   |
 | --------- | ----------------------------------------------- | ----------------------------------------- |
