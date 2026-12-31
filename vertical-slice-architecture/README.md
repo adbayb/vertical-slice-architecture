@@ -102,15 +102,15 @@ flowchart TD
     end
 ```
 
-#### Scopes
+#### Levels of organization
 
-| Scope     | Groups                        | Main question                             | Dependency rule in this example                                                                                       | Example                     |
+| Level     | Groups                        | Main question                             | Dependency rule in this example                                                                                       | Example                     |
 | --------- | ----------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | Module    | Slices of one business area   | Which part of the business is this?       | Modules do not import each other; the host composes their entry points.                                               | `catalog`, `bookmark`       |
 | Slice     | One request or entity         | What capability or shared entity is this? | Feature slices use their module's entity slice, not sibling feature slices; entity slices do not import other slices. | `get-products`, `bookmark`  |
 | Component | A role within a slice or host | How is that capability implemented?       | Components collaborate inside their owning slice; imports across slices use the allowed entry points.                 | View, handler, model, store |
 
-The scopes serve different purposes: modules group business areas, slices keep a change near its use case, and components implement the behavior. Unlike the [Clean Architecture example](https://github.com/adbayb/clean-architecture), these components do not have a prescribed inward layer order. Unlike the [Hexagonal Architecture example](https://github.com/adbayb/hexagonal-architecture), a slice here need not define ports and adapters; `getProducts` calls the supplied fetch implementation directly.
+The levels serve different purposes: modules group business areas, slices keep a change near its use case, and components implement the behavior. Unlike the [Clean Architecture example](https://github.com/adbayb/clean-architecture), these components do not have a prescribed inward layer order. Unlike the [Hexagonal Architecture example](https://github.com/adbayb/hexagonal-architecture), a slice here need not define ports and adapters; `getProducts` calls the supplied fetch implementation directly.
 
 #### Runtime flows
 
