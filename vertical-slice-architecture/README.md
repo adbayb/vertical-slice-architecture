@@ -57,18 +57,18 @@ VSA fits applications whose capabilities change through distinct user-facing req
 
 The trade-offs are that cross-cutting changes can span several slices and that an entity slice becomes a coordination point for its feature slices. Shared rules should live in a module-owned entity slice or a small helper instead of being copied into every feature.
 
-The catalog uses external I/O to fetch products from DummyJSON. The showcase does not need durable persistence or complex domain invariants, so its catalog handler calls the service directly instead of introducing additional layers. A complex slice can introduce those concerns locally without reorganizing the rest of the application.
+The catalog uses external I/O to fetch products from DummyJSON. The example does not need durable persistence or complex domain invariants, so its catalog handler calls the service directly instead of introducing additional layers. A complex slice can introduce those concerns locally without reorganizing the rest of the application.
 
 #### Comparison with other architecture styles
 
 These styles answer different questions and can be combined:
 
-| Style                        | Main organizing question                                                                      | Relationship to this example                                                                                                                                                                                                   |
-| ---------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Layered architecture         | Which technical role owns this code, such as controllers, services, or repositories?          | VSA groups by capability instead of creating application-wide horizontal folders. A slice can still have layers when its complexity justifies them.                                                                            |
-| Clean Architecture           | Which way may source dependencies point across entities, use cases, adapters, and frameworks? | Clean Architecture is a dependency and layer strategy. It can be applied inside each slice of a rule-heavy module, but this small example does not need its full set of layers.                                                |
-| Hexagonal Architecture       | Which ports isolate the business rules from drivers and driven technologies?                  | A slice can use ports and adapters when it needs swappable I/O or isolated business logic. This example calls DummyJSON directly from the catalog slice.                                                                       |
-| Self-contained Systems (SCS) | Which independently operated system owns its UI, logic, and data?                             | A request slice is not automatically an SCS. This showcase is one application. Splitting catalog or bookmarks into separate SCSs would require separate ownership of data and behavior plus stable API or messaging contracts. |
+| Style                        | Main organizing question                                                                      | Relationship to this example                                                                                                                                                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layered architecture         | Which technical role owns this code, such as controllers, services, or repositories?          | VSA groups by capability instead of creating application-wide horizontal folders. A slice can still have layers when its complexity justifies them.                                                                           |
+| Clean Architecture           | Which way may source dependencies point across entities, use cases, adapters, and frameworks? | Clean Architecture is a dependency and layer strategy. It can be applied inside each slice of a rule-heavy module, but this small example does not need its full set of layers.                                               |
+| Hexagonal Architecture       | Which ports isolate the business rules from drivers and driven technologies?                  | A slice can use ports and adapters when it needs swappable I/O or isolated business logic. This example calls DummyJSON directly from the catalog slice.                                                                      |
+| Self-contained Systems (SCS) | Which independently operated system owns its UI, logic, and data?                             | A request slice is not automatically an SCS. This example is one application. Splitting catalog or bookmarks into separate SCSs would require separate ownership of data and behavior plus stable API or messaging contracts. |
 
 The key distinction is that VSA is primarily a way to organize application code by capability. It does not require each feature to have identical layers, does not force a service/repository structure, and does not imply a microservice or deployment boundary. For this application's simple slices, the vertical folder is the sufficient boundary; a slice with rules to isolate can hold a hexagon, and a rule-heavy module can apply Clean layers to its slices.
 
@@ -163,7 +163,7 @@ vitest.config.ts                  # keeps slice tests rooted at the package
 
 #### How the levels interact at runtime
 
-To illustrate how the levels interact at runtime, this walkthrough follows one module — catalog — through one request: loading products.
+To illustrate how the levels interact at runtime, this walkthrough follows one module, catalog, through one request: loading products.
 
 The catalog view calls `getProducts`, which fetches, filters, and sorts products before the view renders them. Search or sort changes run the query again.
 
