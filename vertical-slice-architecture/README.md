@@ -201,10 +201,6 @@ Modules stay folders here. Separate packages would add build and version work, w
 
 The [folder structure](#folder-structure) above shows every module, slice, and host folder.
 
-#### Host (composition root)
-
-The React host in `hosts/web/` is the composition root: `index.tsx` creates the bookmark store and starts the application, and `main.tsx` composes the views of every module, passing the store to the bookmark views and an action slot to the catalog and bookmark views. It imports module entry points, never feature internals, and holds no feature rule.
-
 #### Shared code
 
 This example has no cross-module shared directory. Keep code in its owning slice or module until multiple consumers need the same behavior; some duplication is cheaper than coordinating a premature abstraction. Within a module, feature slices can share a model or store through an entity slice.
