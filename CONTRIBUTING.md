@@ -16,6 +16,9 @@ TODO
 
 ## 👨‍🍳 Recipes
 
-### How to XXX?
+### How to add a use case?
 
-TODO
+1. Create a feature slice named with a verb phrase in its module, with its view, handler, tests, and `index.ts`.
+2. Export the view from the module `index.ts`.
+3. Compose the view in `vertical-slice-architecture/src/hosts/web/main.tsx`.
+4. Update this README when the module's slices, public surface, or rules change.
